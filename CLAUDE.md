@@ -28,7 +28,7 @@ Campaign (`scripts/campaign.gd`): `Campaign.STAGES` holds each stage's story, wa
 `scripts/main.gd` (`class_name Main`) is the game controller and wires everything with signals in `_ready()`. For a campaign stage it sets `WaveDirector.max_waves`/`wave_offset`, restyles the environment, sun and floor from the stage colours, and loads the hero build; `WaveDirector.stage_cleared` triggers the win (deferred until an open card choice is done). `Player` signals (`health_changed`, `xp_changed`, `leveled_up`, `died`) feed the `Hud`, level-up screen and game-over; `WaveDirector` gets its `player`, `enemy_parent` and `gem_parent` injected. It also owns the camera follow, the elapsed timer, and the best-time save (`user://save.cfg`). Level-up pauses the tree (`get_tree().paused`); queued levels are tracked in `player.pending_levels`.
 
 - `Audio` (`scripts/audio.gd`) is the only autoload. It survives scene changes so music continues across intro, game and restarts; it uses a voice pool and drops identical sounds retriggered within `MIN_GAP`. Call `Audio.play(name, volume_db, pitch_jitter)` / `Audio.music(...)`.
-- Entities find each other through node groups (`enemies`, `gems`), not references. Enemies and gems are created in code (`Enemy.new()`, `setup(kind, hp_mult, speed_mult, dmg_mult)`), not as scenes. `WaveDirector` scales hp/speed/damage per wave and has no final wave.
+- Entities find each other through node groups (`enemies`, `gems`), not references. Enemies and gems are created in code (`Enemy.new()`, `setup(kind, hp_mult, speed_mult, dmg_mult)`), not as scenes. `WaveDirector` scales hp/speed/damage per wave; it is endless unless `max_waves` is set.
 - `Upgrades.POOL` (`scripts/upgrades.gd`) is the card list; `Player.apply_upgrade(id)` implements each effect and `player.taken` counts picks against `Upgrades.cap()` (`max + cap_bonus * step`). `Upgrades.FALLBACK` cards are uncapped and fill the hand, so a level-up always offers 3 cards. Adding an upgrade means touching both files, plus an icon in `assets/icons/`.
 - Input actions are registered in code by `Main.ensure_input()` (not in `project.godot`), so new actions go there.
 - `ModelUtil` / `CharacterVisual` load GLB models by path and tolerate missing files (placeholder fallback). `fix_meshy_materials` must be applied to Meshy-generated GLBs (strips emissive and metallic).
@@ -41,6 +41,6 @@ Creating a file named `autopilot` in Godot's `user://` dir (`%APPDATA%/Godot/app
 
 ## Gotchas
 
-- The intro video is loaded by path only, so export presets must keep `export_filter="all_resources"` (or include `*.ogv`), or the game silently skips it. Presets exclude `tools/*` and `addons/*`.
+- The intro video is loaded by path only, so export presets must keep `export_filter="all_resources"` (or include `*.ogv`), or the game silently skips it. Presets exclude `tools/*`, `addons/*` and `tests/*`.
 - `assets/` (models, textures, music, video) is not under the MIT license; code is. Assets were generated with Higgsfield/Meshy.
 - `.godot/`, `build/`, `addons/beckett/`, `.mcp.json`, `.cursor/` are gitignored local tooling; don't commit them.
