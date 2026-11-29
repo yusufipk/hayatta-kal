@@ -13,6 +13,14 @@ var _over_time: Label
 var _over_best: Label
 var _over_record: Label
 var _banner: Label
+var _over_hint: Label
+var _win: Control
+var _win_title: Label
+var _win_sub: Label
+## Set by Main before the first wave: campaign stages show "Dalga 2 / 5" and
+## hide the endless best time.
+var max_waves := 0
+var stage_name := ""
 
 
 func _ready() -> void:
@@ -74,6 +82,7 @@ func _ready() -> void:
 	root.add_child(_banner)
 
 	_build_game_over(root)
+	_build_victory(root)
 	set_health(100, 100)
 	set_xp(0, 5, 1)
 
@@ -123,9 +132,28 @@ func _build_game_over(root: Control) -> void:
 	_over_time = _label(40, Color.WHITE)
 	_over_best = _label(28, Color(1, 0.85, 0.45))
 	_over_record = _label(32, Color(0.5, 1, 0.6))
+	_over_hint = _label(26, Color(0.85, 0.85, 0.85))
+	for c in [_over_time, _over_best, _over_record, _over_hint]:
+		box.add_child(c)
+
+
+func _build_victory(root: Control) -> void:
+	_win = ColorRect.new()
+	(_win as ColorRect).color = Color(0.03, 0.05, 0.03, 0.72)
+	_win.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_win.visible = false
+	root.add_child(_win)
+	var box := VBoxContainer.new()
+	box.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	box.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	box.grow_vertical = Control.GROW_DIRECTION_BOTH
+	box.add_theme_constant_override("separation", 14)
+	_win.add_child(box)
+	_win_title = _label(76, Color(0.55, 1, 0.6))
+	_win_sub = _label(34, Color(1, 0.88, 0.5))
 	var hint := _label(26, Color(0.85, 0.85, 0.85))
-	hint.text = "Yeniden başlamak için R"
-	for c in [_over_time, _over_best, _over_record, hint]:
+	hint.text = "Haritaya dönmek için Enter"
+	for c in [_win_title, _win_sub, hint]:
 		box.add_child(c)
 
 
@@ -136,7 +164,7 @@ static func fmt(t: float) -> String:
 
 func set_time(t: float, best: float) -> void:
 	_time.text = fmt(t)
-	_best.text = "En iyi  " + fmt(maxf(best, t))
+	_best.text = "" if max_waves > 0 else "En iyi  " + fmt(maxf(best, t))
 
 
 func set_health(hp: float, max_hp: float) -> void:
@@ -152,8 +180,11 @@ func set_xp(xp: int, need: int, level: int) -> void:
 
 
 func set_wave(n: int) -> void:
-	_wave.text = "Dalga %d" % n
-	_banner.text = "Dalga %d" % n
+	var w := "Dalga %d / %d" % [n, max_waves] if max_waves > 0 else "Dalga %d" % n
+	_wave.text = w
+	if max_waves > 0 and n == max_waves:
+		w = "Son dalga!"
+	_banner.text = stage_name + "\n" + w if n == 1 and stage_name != "" else w
 	var tw := create_tween()
 	tw.tween_property(_banner, "modulate:a", 1.0, 0.25)
 	tw.tween_interval(1.2)
@@ -164,6 +195,19 @@ func show_game_over(t: float, best: float, record: bool) -> void:
 	_over_time.text = "Hayatta kaldığın süre  " + fmt(t)
 	_over_best.text = "En iyi  " + fmt(best)
 	_over_record.text = "Yeni rekor!" if record else ""
+	if max_waves > 0:
+		_over_best.text = ""
+		_over_hint.text = "R  tekrar dene        M  haritaya dön"
+	else:
+		_over_hint.text = "R  yeniden başla        M  haritaya dön"
 	_over.visible = true
 	_over.modulate.a = 0
 	create_tween().tween_property(_over, "modulate:a", 1.0, 0.6)
+
+
+func show_victory(title: String, sub: String) -> void:
+	_win_title.text = title
+	_win_sub.text = sub
+	_win.visible = true
+	_win.modulate.a = 0
+	create_tween().tween_property(_win, "modulate:a", 1.0, 0.6)

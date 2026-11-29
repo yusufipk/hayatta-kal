@@ -8,7 +8,7 @@ extends Control
 # "Export all resources" or add *.ogv to the preset's include filter.
 const VIDEO_PATH := "res://assets/video/intro.ogv"
 const CUTSCENE := "res://scenes/intro.tscn"
-const GAME := "res://scenes/main.tscn"
+const GAME := "res://scenes/map.tscn"
 
 @onready var player: VideoStreamPlayer = $Video
 

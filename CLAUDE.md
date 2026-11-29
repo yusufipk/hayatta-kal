@@ -4,11 +4,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-"Hayatta Kal" is a top-down survival game (auto-firing crossbow, gems, level-up cards, endless waves) written in GDScript for **Godot 4.7** (Forward Plus). There is no build system, linter or test suite. Player-facing text (UI, upgrade titles, README) is Turkish; keep it Turkish.
+"Hayatta Kal" is a top-down survival game (auto-firing crossbow, gems, level-up cards, waves) written in GDScript for **Godot 4.7** (Forward Plus). It is being turned into a 6-stage fantasy campaign; the plan is in `docs/ROADMAP.md` (phases) and `docs/superpowers/plans/`. Player-facing text (UI, upgrade titles, story, README) is Turkish; keep it Turkish. Code and comments are English.
 
 ## Commands
 
-Godot is not on PATH here. Use the Godot 4.7 editor or its executable:
+Godot is not on PATH; ask the user for the path to the Godot 4.7 console executable (`Godot_v4.7.x-stable_win64_console.exe`) and call it by full path. After adding a new `class_name`, run `godot --headless --path . --import --quit` once so the class cache knows it.
+
+- Unit tests: `godot --headless --path . res://tests/run_tests.tscn` (exit code 1 on failure). Tests run as a scene, not with `--script`, because the `Audio` autoload must exist. They point `Campaign.save_path` at `user://test_save.cfg`.
+- Stage flow test: `godot --headless --path . res://tests/stage_flow_test.tscn` plays stage 1 with an unkillable hero and checks the win is saved (~30 s real time).
+- Screenshot a scene: `godot --path . res://scenes/map.tscn --write-movie <dir>/shot.png --fixed-fps 10 --quit-after 10` (opens a window, writes PNG frames).
 
 - Run the game: open `project.godot` and press F5, or `godot --path .`
 - Run a scene directly: `godot --path . res://scenes/main.tscn` (skips the intro)
@@ -17,20 +21,23 @@ Godot is not on PATH here. Use the Godot 4.7 editor or its executable:
 
 ## Architecture
 
-Scene flow: `intro_video.tscn` (main scene, plays `assets/video/intro.ogv`) → `intro.tscn` (in-engine cutscene using the game's own models) → `main.tscn` (the game). Space/Enter/Esc skip. `R` reloads `main.tscn` via `reload_current_scene`.
+Scene flow: `intro_video.tscn` (main scene, plays `assets/video/intro.ogv`) → `intro.tscn` (in-engine cutscene using the game's own models) → `map.tscn` (campaign map) → `main.tscn` (one stage, or endless mode). Space/Enter/Esc skip the intros. In game `R` reloads `main.tscn` (retry), `M` after death or Enter after a win returns to the map.
 
-`scripts/main.gd` is the game controller and wires everything with signals in `_ready()`: `Player` signals (`health_changed`, `xp_changed`, `leveled_up`, `died`) feed the `Hud`, level-up screen and game-over; `WaveDirector` gets its `player`, `enemy_parent` and `gem_parent` injected. It also owns the camera follow, the elapsed timer, and the best-time save (`user://save.cfg`). Level-up pauses the tree (`get_tree().paused`); queued levels are tracked in `player.pending_levels`.
+Campaign (`scripts/campaign.gd`): `Campaign.STAGES` holds each stage's story, wave count, `wave_offset` (difficulty shift), `cap_bonus` (how far upgrade caps rise) and colours. The chosen stage crosses scene changes in the static `Campaign.selected` (`-1` = endless). Progress (`unlocked`, `completed`) and the hero's build live in `user://save.cfg` section `campaign`; the endless best time stays in `score/best_time`. The hero's build (`Player.get_build()` / `load_build()`: level, XP and picked card counts, replayed through `apply_upgrade`) is saved only on a stage win, so dying retries the stage with the hero as they entered it.
+
+`scripts/main.gd` (`class_name Main`) is the game controller and wires everything with signals in `_ready()`. For a campaign stage it sets `WaveDirector.max_waves`/`wave_offset`, restyles the environment, sun and floor from the stage colours, and loads the hero build; `WaveDirector.stage_cleared` triggers the win (deferred until an open card choice is done). `Player` signals (`health_changed`, `xp_changed`, `leveled_up`, `died`) feed the `Hud`, level-up screen and game-over; `WaveDirector` gets its `player`, `enemy_parent` and `gem_parent` injected. It also owns the camera follow, the elapsed timer, and the best-time save (`user://save.cfg`). Level-up pauses the tree (`get_tree().paused`); queued levels are tracked in `player.pending_levels`.
 
 - `Audio` (`scripts/audio.gd`) is the only autoload. It survives scene changes so music continues across intro, game and restarts; it uses a voice pool and drops identical sounds retriggered within `MIN_GAP`. Call `Audio.play(name, volume_db, pitch_jitter)` / `Audio.music(...)`.
 - Entities find each other through node groups (`enemies`, `gems`), not references. Enemies and gems are created in code (`Enemy.new()`, `setup(kind, hp_mult, speed_mult, dmg_mult)`), not as scenes. `WaveDirector` scales hp/speed/damage per wave and has no final wave.
-- `Upgrades.POOL` (`scripts/upgrades.gd`) is the card list; `Player.apply_upgrade(id)` implements each effect and `player.taken` counts picks against each card's `max`. Adding an upgrade means touching both, plus an icon in `assets/icons/`.
+- `Upgrades.POOL` (`scripts/upgrades.gd`) is the card list; `Player.apply_upgrade(id)` implements each effect and `player.taken` counts picks against `Upgrades.cap()` (`max + cap_bonus * step`). `Upgrades.FALLBACK` cards are uncapped and fill the hand, so a level-up always offers 3 cards. Adding an upgrade means touching both files, plus an icon in `assets/icons/`.
 - Input actions are registered in code by `Main.ensure_input()` (not in `project.godot`), so new actions go there.
 - `ModelUtil` / `CharacterVisual` load GLB models by path and tolerate missing files (placeholder fallback). `fix_meshy_materials` must be applied to Meshy-generated GLBs (strips emissive and metallic).
-- `Arena` builds the floor, bounds and prop ring procedurally with a fixed RNG seed (7), so the layout is identical every run.
+- `Arena` builds the floor, bounds and prop ring procedurally with a fixed RNG seed (7), so the layout is identical every run. Enemies spawn outside the prop ring; one that stays blocked by a prop turns off prop collision briefly (`Enemy._unstick`), otherwise a stage's last wave could never be cleared.
+- `scripts/map_screen.gd` draws the map entirely in `_draw()` on a 1600x900 canvas (`POINTS` are the node centres).
 
 ### Autopilot (debug tuning bot)
 
-Creating a file named `autopilot` in Godot's `user://` dir, on a **debug build only**, makes the game skip the intros, run the player with `Autopilot.steer()`, pick random upgrades, run at 3x time scale and 180 physics ticks, print `AUTOPILOT run: ...` on death and auto-restart. Use it to measure run length after changing wave or upgrade numbers. Delete the file to return to normal play.
+Creating a file named `autopilot` in Godot's `user://` dir (`%APPDATA%/Godot/app_userdata/Hayatta Kal/`), on a **debug build only**, makes the game skip the intros, start the highest unlocked stage from the map, run the player with `Autopilot.steer()`, pick random upgrades, run at 3x time scale and 180 physics ticks, print `AUTOPILOT ...` on death or win, and continue on its own. Delete the file to return to normal play. It writes to the user's real save file: back up `save.cfg` first and restore it after. The bot is weak (dies around wave 4 of stage 1), so it measures relative balance, not whether a human can win.
 
 ## Gotchas
 

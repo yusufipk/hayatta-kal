@@ -6,7 +6,7 @@
 
 **Architecture:** Bölüm verisi ve ilerleme kaydı `Campaign` (RefCounted, static) içinde. Seçili bölüm sahne değişimi boyunca `Campaign.selected` static değişkeninde taşınır. `WaveDirector` bir dalga sınırı ve zorluk kayması alır, son dalga temizlenince `stage_cleared` yayar. `main.gd` bölüm temasını uygular, zafer/ölüm akışını yönetir. Harita `scenes/map.tscn`, tamamen kodla çizilen bir Control.
 
-**Tech Stack:** Godot 4.7, GDScript. Testler: `tests/run_tests.gd` (SceneTree betiği, `--headless --script` ile koşar).
+**Tech Stack:** Godot 4.7, GDScript. Testler: `tests/run_tests.tscn` ve `tests/stage_flow_test.tscn` (sahne olarak `--headless` koşar; `--script` modunda autoload yok).
 
 **Spec:** `docs/ROADMAP.md` (Aşama 1 ve Kararlar)
 
@@ -77,5 +77,5 @@
 - Başlangıçta `player.load_build(Campaign.hero_build())` (Sonsuz modda boş).
 - HUD: "Dalga 2 / 5" ve bölüm adı afişi. Zafer ekranı ("Bölüm tamamlandı", Enter: harita). Ölüm ekranı: "R: tekrar dene, M: harita".
 - Zafer: `Campaign.complete(i)` + `save_hero_build(player.get_build())`. Kart seçimi açıksa zafer seçimden sonra.
-- Seviye atlama `Upgrades.roll(3, player.taken, stage.cap_bonus)`; Sonsuz modda `cap_bonus = 99`.
-- [ ] Autopilot ile 1. bölüm baştan sona oynanır, konsolda `AUTOPILOT stage 1 cleared` görülür.
+- Seviye atlama `Upgrades.roll(3, player.taken, stage.cap_bonus)`; Sonsuz modda `cap_bonus = 4` (`Main.ENDLESS_CAP_BONUS`).
+- [ ] `tests/stage_flow_test.tscn`: ölümsüz kahramanla 1. bölüm biter, 2. bölüm açılır, kahraman kaydedilir. (Autopilot botu 1. bölümü bitiremeyecek kadar zayıf.)

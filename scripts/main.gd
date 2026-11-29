@@ -1,26 +1,39 @@
+class_name Main
 extends Node3D
+## Runs one stage of the campaign (Campaign.selected) or endless mode.
 
 const SAVE_PATH := "user://save.cfg"
 const CAM_OFFSET := Vector3(0, 11.0, 7.0)
+const MAP := "res://scenes/map.tscn"
+## Endless mode lets every card go this many steps past its first-stage cap.
+const ENDLESS_CAP_BONUS := 4
 
 @onready var player: Player = $Player
 @onready var hud: Hud = $HUD
 @onready var director: WaveDirector = $WaveDirector
 @onready var level_up: LevelUpScreen = $LevelUp
 @onready var camera: Camera3D = $Camera3D
+@onready var arena: Arena = $Arena
+@onready var sun: DirectionalLight3D = $Sun
+@onready var world_env: WorldEnvironment = $WorldEnvironment
 
 var elapsed := 0.0
 var best_time := 0.0
 var game_over := false
 var _choosing := false
 var _autopilot := false
+var _endless := true
+var _stage_index := 0
+var _cap_bonus := ENDLESS_CAP_BONUS
+var _won := false
+var _win_pending := false
 
 
 static func ensure_input() -> void:
 	var map := {
 		&"move_up": [KEY_W, KEY_UP], &"move_down": [KEY_S, KEY_DOWN],
 		&"move_left": [KEY_A, KEY_LEFT], &"move_right": [KEY_D, KEY_RIGHT],
-		&"restart": [KEY_R],
+		&"restart": [KEY_R], &"to_map": [KEY_M],
 	}
 	for action in map:
 		if InputMap.has_action(action):
@@ -36,6 +49,7 @@ func _ready() -> void:
 	ensure_input()
 	get_tree().paused = false
 	best_time = load_best()
+	_endless = Campaign.is_endless()
 	player.projectile_parent = $Projectiles
 	player.health_changed.connect(hud.set_health)
 	player.xp_changed.connect(hud.set_xp)
@@ -47,6 +61,17 @@ func _ready() -> void:
 	director.gem_parent = $Gems
 	director.wave_started.connect(hud.set_wave)
 	director.wave_started.connect(func(_n: int) -> void: Audio.play("wave", -4.0, 0.0))
+	director.stage_cleared.connect(_on_stage_cleared)
+	if not _endless:
+		_stage_index = clampi(Campaign.selected, 0, Campaign.count() - 1)
+		var s := Campaign.stage(_stage_index)
+		_cap_bonus = s.cap_bonus
+		director.max_waves = s.waves
+		director.wave_offset = s.wave_offset
+		hud.max_waves = s.waves
+		hud.stage_name = "%d. %s" % [_stage_index + 1, s.name]
+		_apply_theme(s)
+		player.load_build(Campaign.hero_build())
 	Audio.music()
 	director.start()
 	_autopilot = Autopilot.enabled()
@@ -58,6 +83,22 @@ func _ready() -> void:
 	camera.look_at(player.global_position + Vector3(0, 0.5, 0))
 
 
+func _apply_theme(s: Dictionary) -> void:
+	var env := world_env.environment.duplicate(true) as Environment
+	env.fog_light_color = s.fog
+	env.fog_density = s.fog_density
+	var sky := env.sky.sky_material.duplicate() as ProceduralSkyMaterial
+	sky.sky_top_color = s.sky_top
+	sky.sky_horizon_color = s.sky_horizon
+	sky.ground_horizon_color = s.sky_horizon
+	env.sky = env.sky.duplicate()
+	env.sky.sky_material = sky
+	world_env.environment = env
+	sun.light_color = s.sun
+	sun.light_energy = s.sun_energy
+	arena.tint_floor(s.floor)
+
+
 func _process(delta: float) -> void:
 	if not game_over and not get_tree().paused:
 		elapsed += delta
@@ -67,18 +108,28 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _won:
+		if event is InputEventKey and event.pressed and not event.echo \
+				and (event as InputEventKey).physical_keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_M]:
+			_to_map()
+		return
 	if event.is_action_pressed(&"restart"):
 		get_tree().paused = false
 		get_tree().reload_current_scene()
+	elif game_over and event.is_action_pressed(&"to_map"):
+		_to_map()
+
+
+func _to_map() -> void:
+	get_tree().paused = false
+	Engine.time_scale = 1.0
+	get_tree().change_scene_to_file(MAP)
 
 
 func _on_leveled_up() -> void:
 	if _choosing or game_over:
 		return
-	var choices := Upgrades.roll(3, player.taken)
-	if choices.is_empty():
-		player.pending_levels = 0
-		return
+	var choices := Upgrades.roll(3, player.taken, _cap_bonus)
 	_choosing = true
 	get_tree().paused = true
 	Audio.play("level_up", -3.0, 0.0)
@@ -96,6 +147,37 @@ func _on_upgrade_chosen(id: String) -> void:
 	get_tree().paused = false
 	if player.pending_levels > 0:
 		_on_leveled_up()
+	elif _win_pending:
+		_win()
+
+
+func _on_stage_cleared() -> void:
+	if _choosing:
+		_win_pending = true
+		return
+	_win()
+
+
+func _win() -> void:
+	_win_pending = false
+	if _won or game_over:
+		return
+	_won = true
+	game_over = true
+	Campaign.complete(_stage_index)
+	Campaign.save_hero_build(player.get_build())
+	Audio.play("level_up", -2.0, 0.0)
+	var last := _stage_index == Campaign.count() - 1
+	if _autopilot:
+		print("AUTOPILOT stage %d cleared: %.1f s, level %d" % [_stage_index + 1, elapsed, player.level])
+		get_tree().create_timer(1.0).timeout.connect(_to_map)
+		return
+	get_tree().paused = true
+	if last:
+		hud.show_victory("LANET KIRILDI!", "Kara Kale düştü. Köyler artık güvende.")
+	else:
+		hud.show_victory("BÖLÜM TAMAMLANDI", "%s temizlendi. Yeni yol açıldı: %s" % [
+			Campaign.stage(_stage_index).name, Campaign.stage(_stage_index + 1).name])
 
 
 func _on_died() -> void:
@@ -103,10 +185,11 @@ func _on_died() -> void:
 	Audio.play("game_over", -2.0, 0.0)
 	Audio.music(-26.0, 1.0)
 	if _autopilot:
-		print("AUTOPILOT run: %.1f s, wave %d, level %d" % [elapsed, director.wave, player.level])
+		print("AUTOPILOT died: stage %s, %.1f s, wave %d, level %d" % [
+			"endless" if _endless else str(_stage_index + 1), elapsed, director.wave, player.level])
 		get_tree().create_timer(1.0).timeout.connect(get_tree().reload_current_scene)
 		return
-	var record := elapsed > best_time
+	var record := _endless and elapsed > best_time
 	if record:
 		best_time = elapsed
 		save_best(best_time)

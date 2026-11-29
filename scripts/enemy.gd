@@ -23,6 +23,14 @@ var dying := false
 
 var _visual: CharacterVisual
 var _knock := Vector3.ZERO
+## Seconds spent pushing against an edge prop; past STUCK_TIME the enemy
+## walks through props for GHOST_TIME so it cannot stall the final wave.
+var _stuck_t := 0.0
+var _ghost_t := 0.0
+
+const STUCK_TIME := 0.6
+const GHOST_TIME := 1.5
+const PROP_LAYER := 1
 
 
 func setup(k: Kind, hp_mult: float, speed_mult: float, dmg_mult: float) -> void:
@@ -65,13 +73,32 @@ func _physics_process(delta: float) -> void:
 	var dir := to / maxf(dist, 0.001)
 	velocity = dir * speed + _knock
 	_knock = _knock.move_toward(Vector3.ZERO, 30.0 * delta)
+	var before := global_position
 	move_and_slide()
+	_unstick(before, delta)
 	global_position.y = 0
 	if dist > 0.01:
 		_visual.rotation.y = lerp_angle(_visual.rotation.y, atan2(dir.x, dir.z), 10.0 * delta)
 	_visual.set_motion(1.0)
 	if dist < radius + player.RADIUS + 0.15:
 		player.take_damage(contact_dps * delta)
+
+
+func _unstick(before: Vector3, delta: float) -> void:
+	if _ghost_t > 0.0:
+		_ghost_t -= delta
+		if _ghost_t <= 0.0:
+			set_collision_mask_value(PROP_LAYER, true)
+		return
+	var moved := (global_position - before).length()
+	if moved < speed * delta * 0.3 and global_position.length() > Arena.HALF:
+		_stuck_t += delta
+		if _stuck_t > STUCK_TIME:
+			_stuck_t = 0.0
+			_ghost_t = GHOST_TIME
+			set_collision_mask_value(PROP_LAYER, false)
+	else:
+		_stuck_t = 0.0
 
 
 func hit(dmg: float, from_dir: Vector3) -> void:

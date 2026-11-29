@@ -4,6 +4,8 @@ extends Node3D
 ## a ring of rocks and trees along the edges (solid for everyone).
 
 const HALF := 20.0
+
+var _floor_mat: StandardMaterial3D
 const PROPS := [
 	{"path": "res://assets/models/rock_a.glb", "h": [1.3, 2.0], "color": Color(0.5, 0.5, 0.5)},
 	{"path": "res://assets/models/rock_b.glb", "h": [2.2, 3.2], "color": Color(0.75, 0.6, 0.4)},
@@ -56,9 +58,18 @@ func _build_floor() -> void:
 	else:
 		mat.albedo_color = Color(0.45, 0.43, 0.4)
 	mat.roughness = 0.95
+	_floor_mat = mat
 	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	mi.material_override = mat
 	add_child(mi)
+
+
+## Multiplies the floor colour; stages use it to recolour the plaza.
+func tint_floor(c: Color) -> void:
+	if _floor_mat.albedo_texture:
+		_floor_mat.albedo_color = c
+	else:
+		_floor_mat.albedo_color = Color(0.45, 0.43, 0.4) * c
 
 
 func _build_bounds() -> void:
