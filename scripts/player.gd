@@ -152,4 +152,34 @@ func apply_upgrade(id: String) -> void:
 			hp = minf(hp + 40.0, max_hp)
 		"multishot":
 			shots += 1
+		"heal":
+			hp = minf(hp + max_hp * 0.5, max_hp)
+		"might":
+			damage *= 1.08
+		"vigor":
+			max_hp += 10.0
+			hp += 10.0
 	health_changed.emit(hp, max_hp)
+
+
+## Level, XP and picked cards; enough to rebuild the hero in a later stage.
+func get_build() -> Dictionary:
+	return {"level": level, "xp": xp, "xp_need": xp_need, "taken": taken.duplicate()}
+
+
+## Replays a saved build onto a fresh hero and fills their health.
+func load_build(b: Dictionary) -> void:
+	if b.is_empty():
+		return
+	var cards: Dictionary = b.get("taken", {})
+	for id in cards:
+		if id == "heal":
+			continue
+		for i in int(cards[id]):
+			apply_upgrade(id)
+	level = int(b.get("level", 1))
+	xp = int(b.get("xp", 0))
+	xp_need = int(b.get("xp_need", 5))
+	hp = max_hp
+	health_changed.emit(hp, max_hp)
+	xp_changed.emit(xp, xp_need, level)
