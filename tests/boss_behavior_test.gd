@@ -65,6 +65,12 @@ func _test_boss() -> void:
 		if boss.slams_done >= 1 and boss.summons_done >= 1:
 			break
 	_check(seen_telegraph, "boss showed a ground telegraph before slamming")
+	var wave_before: int = _main.director.wave
+	_main.director.set_physics_process(true)
+	_main.director._wave_t = 1000.0
+	await _wait(0.3)
+	_check(_main.director.wave == wave_before, "no new wave while the boss lives")
+	_main.director.set_physics_process(false)
 	_check(boss.slams_done >= 1, "boss slammed")
 	_check(_main.shake_count >= 1, "a boss slam shakes the camera")
 	_check(boss.summons_done >= 1, "boss summoned helpers")

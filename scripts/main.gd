@@ -29,7 +29,6 @@ var _endless := true
 var _stage_index := 0
 var _won := false
 var _win_pending := false
-var _last_gold := -1
 var _shake := 0.0
 var _card_heading := LevelUpScreen.DEFAULT_TITLE
 var _last_hp := 0.0
@@ -145,9 +144,6 @@ func _toggle_pause() -> void:
 
 
 func _process(delta: float) -> void:
-	if player.gold != _last_gold:
-		_last_gold = player.gold
-		hud.set_gold(player.gold)
 	if not game_over and not get_tree().paused:
 		elapsed += delta
 	hud.set_time(elapsed, best_time)

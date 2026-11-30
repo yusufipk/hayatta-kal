@@ -54,7 +54,7 @@ func _ready() -> void:
 	var want: int = Campaign.stage(3).start_level
 	_check(m.player.level == want, "stage 4 starts the hero at level %d (%d)" % [want, m.player.level])
 	_check(m.player.hp == m.player.max_hp and m.player.max_hp > 100.0, "the stage 4 hero starts healthy and tougher")
-	_check(m.hud._level.text == "Seviye %d" % want, "the HUD shows the start level (%s)" % m.hud._level.text)
+	_check(m.hud._wave.text.ends_with("Seviye %d" % want), "the HUD shows the start level (%s)" % m.hud._wave.text)
 	Campaign.selected = Campaign.ENDLESS
 	m = await _restart(m)
 	_check(m.player.level == 1 and m.player.taken.is_empty(), "endless mode still starts at level 1")

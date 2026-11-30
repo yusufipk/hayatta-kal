@@ -30,6 +30,7 @@ var _to_spawn := 0
 var _spawn_t := 0.0
 var _interval := 1.0
 var _side := 0
+var _boss: Enemy
 
 
 func start() -> void:
@@ -96,6 +97,8 @@ func _physics_process(delta: float) -> void:
 		if _to_spawn == 0 and alive == 0:
 			cleared = true
 			stage_cleared.emit()
+	elif _boss_alive():
+		pass  # no new wave until the boss is dead
 	elif _wave_t >= WAVE_TIME or (_to_spawn == 0 and alive == 0 and _wave_t > 3.0):
 		_next_wave()
 
@@ -148,6 +151,10 @@ func _edge_point(side: int) -> Vector3:
 		_: return Vector3(-SPAWN_EDGE, 0, along)
 
 
+func _boss_alive() -> bool:
+	return is_instance_valid(_boss) and not _boss.dying
+
+
 func _spawn_boss() -> void:
 	var eff := _eff()
 	var b := Boss.new()
@@ -158,6 +165,7 @@ func _spawn_boss() -> void:
 	b.gem_parent = gem_parent
 	enemy_parent.add_child(b)
 	b.global_position = _edge_point(_side)
+	_boss = b
 	boss_spawned.emit(b)
 
 

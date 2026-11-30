@@ -4,7 +4,8 @@ extends CanvasLayer
 var _time: Label
 var _best: Label
 var _wave: Label
-var _level: Label
+var _wave_n := 1
+var _lvl := 1
 var _hp_bar: ProgressBar
 var _hp_text: Label
 var _xp_bar: ProgressBar
@@ -24,7 +25,6 @@ var _win_sub: Label
 var max_waves := 0
 var stage_name := ""
 
-var _gold: Label
 var _over_gold: Label
 var _win_gold: Label
 var _boss_box: Control
@@ -69,28 +69,18 @@ func _ready() -> void:
 	hp_box.add_child(_hp_text)
 	_wave = _label(24, Color(0.9, 0.9, 0.9))
 	tl.add_child(_wave)
-	_gold = _label(20, Color(1, 0.85, 0.4))
-	tl.add_child(_gold)
-	set_gold(0)
 
-	# Bottom: XP bar across the screen.
+	# XP bar sits under the health bar (top left); the wave label below it
+	# also shows the hero level.
 	_xp_bar = _bar(Color(0.25, 0.85, 1.0))
-	_xp_bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	_xp_bar.offset_top = -22
-	_xp_bar.offset_bottom = -6
-	_xp_bar.offset_left = 24
-	_xp_bar.offset_right = -24
-	root.add_child(_xp_bar)
+	_xp_bar.custom_minimum_size = Vector2(320, 20)
+	tl.add_child(_xp_bar)
 	_xp_text = _label(14, Color.WHITE)
 	_xp_text.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_xp_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_xp_bar.add_child(_xp_text)
 	_stats = StatsPanel.new()
 	root.add_child(_stats)
-	_level = _label(22, Color(0.6, 0.95, 1.0))
-	_level.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	_level.position = Vector2(26, -58)
-	root.add_child(_level)
 
 	_banner = _label(44, Color(1, 0.9, 0.6))
 	_banner.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -222,15 +212,22 @@ func set_xp(xp: int, need: int, level: int) -> void:
 	_xp_bar.max_value = need
 	_xp_bar.value = xp
 	_xp_text.text = "%d / %d" % [xp, need]
-	_level.text = "Seviye %d" % level
+	_lvl = level
+	_refresh_wave_label()
 
 
 func set_wave(n: int) -> void:
+	_wave_n = n
+	_refresh_wave_label()
 	var w := "Dalga %d / %d" % [n, max_waves] if max_waves > 0 else "Dalga %d" % n
-	_wave.text = w
 	if max_waves > 0 and n == max_waves:
 		w = "Son dalga!"
 	_flash_banner(stage_name + "\n" + w if n == 1 and stage_name != "" else w)
+
+
+func _refresh_wave_label() -> void:
+	var w := "Dalga %d / %d" % [_wave_n, max_waves] if max_waves > 0 else "Dalga %d" % _wave_n
+	_wave.text = "%s   ·   Seviye %d" % [w, _lvl]
 
 
 func _flash_banner(text: String) -> void:
@@ -262,12 +259,8 @@ func hide_boss() -> void:
 	_boss_box.visible = false
 
 
-func set_gold(n: int) -> void:
-	_gold.text = "Altın  %d" % n
-
-
 func show_game_over(t: float, best: float, record: bool, gold := 0) -> void:
-	_over_gold.text = "+%d altın" % gold if gold > 0 else ""
+	_over_gold.text = "+%d XP" % gold if gold > 0 else ""
 	_over_time.text = "Hayatta kaldığın süre  " + fmt(t)
 	_over_best.text = "En iyi  " + fmt(best)
 	_over_record.text = "Yeni rekor!" if record else ""
@@ -282,7 +275,7 @@ func show_game_over(t: float, best: float, record: bool, gold := 0) -> void:
 
 
 func show_victory(title: String, sub: String, gold := 0) -> void:
-	_win_gold.text = "+%d altın" % gold if gold > 0 else ""
+	_win_gold.text = "+%d XP" % gold if gold > 0 else ""
 	_win_title.text = title
 	_win_sub.text = sub
 	_win.visible = true

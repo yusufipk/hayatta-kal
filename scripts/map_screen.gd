@@ -96,7 +96,7 @@ func _build_ui() -> void:
 
 	_confirm = ConfirmationDialog.new()
 	_confirm.title = "Emin misin?"
-	_confirm.dialog_text = "Tüm bölüm ilerlemesi, altın ve dükkan geliştirmeleri silinecek."
+	_confirm.dialog_text = "Tüm bölüm ilerlemesi, XP ve dükkan geliştirmeleri silinecek."
 	_confirm.ok_button_text = "Sıfırla"
 	_confirm.cancel_button_text = "Vazgeç"
 	_confirm.confirmed.connect(func() -> void:
@@ -211,8 +211,8 @@ func _open_shop() -> void:
 
 
 func _refresh_shop() -> void:
-	_shop_gold.text = "Altın  %d" % Shop.gold()
-	_gold_label.text = "Altın  %d" % Shop.gold()
+	_shop_gold.text = "XP  %d" % Shop.gold()
+	_gold_label.text = "XP  %d" % Shop.gold()
 	for c in _shop_rows.get_children():
 		c.queue_free()
 	for item in Shop.ITEMS:
@@ -236,7 +236,7 @@ func _refresh_shop() -> void:
 
 
 func _refresh() -> void:
-	_gold_label.text = "Altın  %d" % Shop.gold()
+	_gold_label.text = "XP  %d" % Shop.gold()
 	var s := Campaign.stage(_sel)
 	_name.text = "%d. %s" % [_sel + 1, s.name]
 	var done := "   ✓ tamamlandı" if Campaign.is_completed(_sel) else ""
