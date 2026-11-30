@@ -45,3 +45,6 @@ Sonraya kalanlar: bölüme özel müzik tonu (müzik dosyası tek, dinleyerek ay
 
 ### Değişiklik: dükkan kalktı
 Dükkan ve altın kaldırıldı. Kalıcı bonuslar (can, hasar, hız, toplama alanı) artık bölüm bossu ilk kez yenilince sırayla verilir. Bosslar ayrıca yürürken kırmızı toplar atar.
+
+### Aşama 7: Bölüme özel düşmanlar ve bölüm özeti (tamamlandı)
+Her bölüm farklı düşman türlerini öne çıkarır (orman: tükürükçü, vadi: atılan, buzul: bölünen, bataklık: tükürükçü + atılan, kale: elit ağırlıklı). Zafer ekranı süreyi, öldürülen düşmanı ve seviyeyi gösterir.

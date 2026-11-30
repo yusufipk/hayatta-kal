@@ -32,6 +32,8 @@ var _interval := 1.0
 var _side := 0
 ## Enemy count, health and damage multiplier (Settings difficulty; Main sets it).
 var difficulty := 0.85
+## Per-kind factors on spawn chances (Enemy.Kind -> float); set per stage.
+var kind_weights := {}
 var _boss: Enemy
 var _after_boss := false
 
@@ -114,22 +116,35 @@ func _physics_process(delta: float) -> void:
 		_next_wave()
 
 
+## Weighted chances never take more than this share; the rest is fast enemies.
+const MAX_SPECIAL := 0.85
+
+
 ## Chance of each non-fast kind for an effective wave number (stage offset
 ## included). Whatever is left over is a fast enemy.
-static func kind_chances(eff: int) -> Dictionary:
+static func kind_chances(eff: int, weights := {}) -> Dictionary:
 	var K := Enemy.Kind
-	return {
+	var base := {
 		K.ELITE: 0.0 if eff < 12 else minf(0.02 + 0.01 * (eff - 12), 0.12),
 		K.CHARGER: 0.0 if eff < 9 else minf(0.03 + 0.01 * (eff - 9), 0.16),
 		K.SPLITTER: 0.0 if eff < 6 else minf(0.04 + 0.01 * (eff - 6), 0.12),
 		K.SPITTER: 0.0 if eff < 5 else minf(0.05 + 0.01 * (eff - 5), 0.18),
 		K.BRUTE: 0.0 if eff < 2 else minf(0.06 + 0.035 * eff, 0.3),
 	}
+	var sum := 0.0
+	for k in base:
+		base[k] *= float(weights.get(k, 1.0))
+		sum += base[k]
+	# Keep fast enemies in the mix.
+	if sum > MAX_SPECIAL:
+		for k in base:
+			base[k] *= MAX_SPECIAL / sum
+	return base
 
 
 ## `roll` in [0, 1). The rarest kinds are checked first.
-static func pick_kind(eff: int, roll: float) -> Enemy.Kind:
-	var chances := kind_chances(eff)
+static func pick_kind(eff: int, roll: float, weights := {}) -> Enemy.Kind:
+	var chances := kind_chances(eff, weights)
 	var acc := 0.0
 	for k in [Enemy.Kind.ELITE, Enemy.Kind.CHARGER, Enemy.Kind.SPLITTER, Enemy.Kind.SPITTER, Enemy.Kind.BRUTE]:
 		acc += chances[k]
@@ -166,7 +181,7 @@ func _edge_point(side: int) -> Vector3:
 ## of this wave is worth, scaled by their health and damage.
 func enemy_power() -> float:
 	var eff := _eff()
-	var chances := kind_chances(eff)
+	var chances := kind_chances(eff, kind_weights)
 	var rest := 1.0
 	var avg := 0.0
 	for k in chances:
@@ -201,7 +216,7 @@ func _spawn_cluster(n: int) -> void:
 	var eff := _eff()
 	for i in n:
 		var e := Enemy.new()
-		e.setup(pick_kind(eff, randf()), hp_mult(eff) * difficulty, speed_mult(eff), dmg_mult(eff) * difficulty)
+		e.setup(pick_kind(eff, randf(), kind_weights), hp_mult(eff) * difficulty, speed_mult(eff), dmg_mult(eff) * difficulty)
 		e.player = player
 		e.gem_parent = gem_parent
 		enemy_parent.add_child(e)

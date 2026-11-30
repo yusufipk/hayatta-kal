@@ -21,6 +21,7 @@ var _over_hint: Label
 var _win: Control
 var _win_title: Label
 var _win_sub: Label
+var _win_stats: Label
 ## Set by Main before the first wave: campaign stages show "Dalga 2 / 5" and
 ## hide the endless best time.
 var max_waves := 0
@@ -183,8 +184,9 @@ func _build_victory(root: Control) -> void:
 	_win_sub = _label(34, Color(1, 0.88, 0.5))
 	var hint := _label(26, Color(0.85, 0.85, 0.85))
 	hint.text = "Haritaya dönmek için Enter"
+	_win_stats = _label(26, Color(0.8, 0.9, 1.0))
 	_win_gold = _label(30, Color(1, 0.85, 0.4))
-	for c in [_win_title, _win_sub, _win_gold, hint]:
+	for c in [_win_title, _win_sub, _win_stats, _win_gold, hint]:
 		box.add_child(c)
 
 
@@ -281,7 +283,8 @@ func show_game_over(t: float, best: float, record: bool) -> void:
 
 
 ## `bonus` is a line under the title, e.g. the reward just earned.
-func show_victory(title: String, sub: String, bonus := "") -> void:
+func show_victory(title: String, sub: String, bonus := "", stats := "") -> void:
+	_win_stats.text = stats
 	_win_gold.text = bonus
 	_win_title.text = title
 	_win_sub.text = sub

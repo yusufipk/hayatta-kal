@@ -60,6 +60,7 @@ func _ready() -> void:
 	player.died.connect(_on_died)
 	level_up.chosen.connect(_on_upgrade_chosen)
 	Fx.reset()
+	Enemy.kills = 0
 	dialogue = DialogueScreen.new()
 	add_child(dialogue)
 	pause_menu = PauseMenu.new()
@@ -93,6 +94,8 @@ func _ready() -> void:
 		player.xp_mult = s.xp_mult
 		player.start_at_level(s.start_level)
 		director.max_waves = s.waves
+		for name in s.mix:
+			director.kind_weights[Enemy.Kind[name]] = s.mix[name]
 		director.wave_offset = s.wave_offset
 		director.boss_title = s.boss.name
 		director.boss_tint = s.boss.tint
@@ -268,12 +271,13 @@ func _win() -> void:
 
 func _show_victory(last: bool, first_clear: bool) -> void:
 	var r := Shop.reward_for(_stage_index)
+	var stats := "Süre %s   ·   Öldürülen %d   ·   Seviye %d" % [Hud.fmt(elapsed), Enemy.kills, player.level]
 	var bonus := "Boss ödülü: %s (%s)" % [r.title, r.desc] if first_clear else ""
 	if last:
-		hud.show_victory("LANET KIRILDI!", "Kara Kale düştü. Köyler artık güvende.", bonus)
+		hud.show_victory("LANET KIRILDI!", "Kara Kale düştü. Köyler artık güvende.", bonus, stats)
 	else:
 		hud.show_victory("BÖLÜM TAMAMLANDI", "%s temizlendi. Yeni yol açıldı: %s" % [
-			Campaign.stage(_stage_index).name, Campaign.stage(_stage_index + 1).name], bonus)
+			Campaign.stage(_stage_index).name, Campaign.stage(_stage_index + 1).name], bonus, stats)
 
 
 func _on_died() -> void:

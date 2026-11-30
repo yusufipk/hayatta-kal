@@ -13,7 +13,7 @@ func _ready() -> void:
 	for t in [
 		"test_campaign_defaults", "test_campaign_complete", "test_campaign_corrupt_save",
 		"test_roll_never_empty", "test_cap_bonus", "test_wave_size",
-		"test_kind_unlocks", "test_pick_kind_order", "test_late_scaling",
+		"test_kind_unlocks", "test_pick_kind_order", "test_stage_mix", "test_late_scaling",
 		"test_boss_rules", "test_endless_ease", "test_stats_panel", "test_floating_text_cap", "test_settings", "test_fx_cap", "test_start_levels", "test_shop", "test_story_data", "test_dialogue", "test_every_card_applies", "test_every_card_has_icon", "test_every_card_is_dealt", "test_crit_roll",
 	]:
 		Campaign.save_path = TEST_SAVE
@@ -100,6 +100,20 @@ func test_kind_unlocks() -> void:
 	check(WaveDirector.kind_chances(6)[K.SPLITTER] > 0.0, "splitters from wave 6")
 	check(WaveDirector.kind_chances(11)[K.ELITE] == 0.0, "no elites before wave 12")
 	check(WaveDirector.kind_chances(12)[K.ELITE] > 0.0, "elites from wave 12")
+
+
+func test_stage_mix() -> void:
+	var K := Enemy.Kind
+	var plain := WaveDirector.kind_chances(10)
+	var forest := WaveDirector.kind_chances(10, {K.SPITTER: 2.2})
+	check(forest[K.SPITTER] > plain[K.SPITTER] and is_equal_approx(forest[K.BRUTE], plain[K.BRUTE]), "a stage mix boosts only its kinds")
+	var wild := WaveDirector.kind_chances(30, {K.ELITE: 50.0, K.SPITTER: 50.0})
+	check(wild.values().reduce(func(a, b): return a + b) <= WaveDirector.MAX_SPECIAL + 0.0001, "mixes never crowd out fast enemies")
+	check(WaveDirector.kind_chances(1, {K.SPITTER: 5.0})[K.SPITTER] == 0.0, "a mix cannot unlock a kind early")
+	for i in Campaign.count():
+		for name in Campaign.stage(i).mix:
+			check(Enemy.Kind.has(name), "stage %d mix names a real kind (%s)" % [i + 1, name])
+	check(Campaign.stage(0).mix.is_empty(), "stage 1 keeps the plain mix")
 
 
 func test_pick_kind_order() -> void:
@@ -389,7 +403,7 @@ func test_endless_ease() -> void:
 	var easier := dir.enemy_power()
 	dir.difficulty = 1.0
 	check(easier < dir.enemy_power(), "a lower difficulty lowers enemy power")
-	check(Settings.DIFFICULTIES.size() == 4 and Settings.difficulty == 2 and Settings.difficulty_name() == "Zor", "four levels, Zor by default")
+	check(Settings.DIFFICULTIES.size() == 4 and Settings.DIFFICULTIES[Settings.DEFAULT_DIFFICULTY].name == "Zor", "four levels, Zor by default")
 	var last := -1.0
 	for d in Settings.DIFFICULTIES:
 		check(d.mult > last, "difficulty multipliers rise")

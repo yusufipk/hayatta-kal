@@ -65,6 +65,8 @@ var tint := Color.WHITE
 var player: Player
 var gem_parent: Node
 var dying := false
+## Enemies killed this run (minis do not count); Main resets it.
+static var kills := 0
 
 var _visual: CharacterVisual
 var _knock := Vector3.ZERO
@@ -246,6 +248,8 @@ func _knock_force() -> float:
 
 func _die() -> void:
 	dying = true
+	if kind != Kind.MINI:
+		kills += 1
 	Audio.play("brute_die" if kind in [Kind.BRUTE, Kind.ELITE, Kind.BOSS] else "enemy_die", -4.0, 0.1)
 	remove_from_group(&"enemies")
 	Fx.burst(get_parent(), global_position + Vector3(0, 0.9, 0), (STATS[kind].color as Color).lightened(0.3),
