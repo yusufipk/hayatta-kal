@@ -3,7 +3,9 @@ extends CharacterBody3D
 
 signal died
 signal health_changed(hp: float, max_hp: float)
-signal xp_changed(xp: int, need: int, level: int)
+## `xp` and `need` are running totals; the bar of the current level runs from
+## `floor` (the total at the previous level-up) to `need`.
+signal xp_changed(xp: int, need: int, level: int, floor: int)
 signal leveled_up
 ## Any change to the stats StatsPanel shows (cards, start level, shop bonuses).
 signal stats_changed
@@ -32,7 +34,9 @@ var regen := 0.0
 var blast := 0.0
 var xp := 0
 var level := 1
-var xp_need := 5
+var xp_need := 8
+## Total XP at the last level-up: XP never resets, it keeps adding up.
+var xp_floor := 0
 ## Multiplies the XP every level costs; Main sets it per campaign stage.
 var xp_mult := 1.0
 var pending_levels := 0
@@ -171,7 +175,7 @@ func take_damage(amount: float) -> void:
 
 ## XP needed to leave level `lvl`.
 static func xp_for(lvl: int) -> int:
-	return int(3 + lvl * 2.5 + pow(lvl, 1.3))
+	return int(4 + lvl * 3.0 + pow(lvl, 1.6))
 
 
 ## XP this hero needs to leave level `lvl` (stage multiplier included).
@@ -182,6 +186,7 @@ func need_for(lvl: int) -> int:
 ## Starts the run as if the hero had already reached `lvl`: hands out the free
 ## cards Upgrades.starter_picks chooses and sets level and XP.
 func start_at_level(lvl: int) -> void:
+	xp_floor = 0
 	xp_need = need_for(maxi(lvl, 1))
 	if lvl <= 1:
 		return
@@ -192,7 +197,7 @@ func start_at_level(lvl: int) -> void:
 	xp_need = need_for(lvl)
 	hp = max_hp
 	health_changed.emit(hp, max_hp)
-	xp_changed.emit(xp, xp_need, level)
+	xp_changed.emit(xp, xp_need, level, xp_floor)
 	stats_changed.emit()
 
 
@@ -201,11 +206,11 @@ func add_xp(amount: int) -> void:
 		return
 	xp += amount
 	while xp >= xp_need:
-		xp -= xp_need
+		xp_floor = xp_need
 		level += 1
-		xp_need = need_for(level)
+		xp_need = xp_floor + need_for(level)
 		pending_levels += 1
-	xp_changed.emit(xp, xp_need, level)
+	xp_changed.emit(xp, xp_need, level, xp_floor)
 	if pending_levels > 0:
 		leveled_up.emit()
 

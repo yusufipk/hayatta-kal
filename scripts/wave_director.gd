@@ -70,7 +70,7 @@ static func endless_xp_mult(wave_no: int) -> float:
 
 
 ## The wave right after a boss is this much bigger, since the field is empty.
-const AFTER_BOSS_CROWD := 1.4
+const AFTER_BOSS_CROWD := 1.8
 const ENDLESS_EASE_FROM := 10
 const ENDLESS_EASE := 0.75
 

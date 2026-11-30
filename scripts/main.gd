@@ -83,8 +83,8 @@ func _ready() -> void:
 			if m == player.xp_mult:
 				return
 			player.xp_mult = m
-			player.xp_need = player.need_for(player.level)
-			player.xp_changed.emit(player.xp, player.xp_need, player.level))
+			player.xp_need = player.xp_floor + player.need_for(player.level)
+			player.xp_changed.emit(player.xp, player.xp_need, player.level, player.xp_floor))
 	director.boss_spawned.connect(_on_boss_spawned)
 	if not _endless:
 		_stage_index = clampi(Campaign.selected, 0, Campaign.count() - 1)
