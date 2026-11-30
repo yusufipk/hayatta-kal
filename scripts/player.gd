@@ -34,7 +34,7 @@ var regen := 0.0
 var blast := 0.0
 var xp := 0
 var level := 1
-var xp_need := 8
+var xp_need := 7
 ## Total XP at the last level-up: XP never resets, it keeps adding up.
 var xp_floor := 0
 ## Multiplies the XP every level costs; Main sets it per campaign stage.
@@ -173,7 +173,7 @@ func take_damage(amount: float) -> void:
 
 ## XP needed to leave level `lvl`.
 static func xp_for(lvl: int) -> int:
-	return int(4 + lvl * 3.0 + pow(lvl, 1.6))
+	return int(4 + lvl * 2.5 + pow(lvl, 1.45))
 
 
 ## XP this hero needs to leave level `lvl` (stage multiplier included).

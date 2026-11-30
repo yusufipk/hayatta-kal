@@ -96,7 +96,7 @@ func _ready() -> void:
 	_build_game_over(root)
 	_build_victory(root)
 	set_health(100, 100)
-	set_xp(0, 8, 1)
+	set_xp(0, 7, 1)
 
 
 func _label(size: int, color: Color) -> Label:

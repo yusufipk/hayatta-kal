@@ -72,7 +72,7 @@ func _ready() -> void:
 	_check(Fx.texts == 0, "floating texts fade away (%d left)" % Fx.texts)
 
 	m.player.add_xp(2)
-	_check(m.hud._xp_text.text == "2 / 8", "the XP bar shows numbers (%s)" % m.hud._xp_text.text)
+	_check(m.hud._xp_text.text == "2 / 7", "the XP bar shows numbers (%s)" % m.hud._xp_text.text)
 	m.player.apply_upgrade("pierce")
 	_check(m.hud._stats.is_row_visible("pierce"), "taking a card adds its row to the HUD stats")
 
