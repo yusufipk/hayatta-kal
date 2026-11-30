@@ -25,6 +25,7 @@ func _ready() -> void:
 	_main.player.set_physics_process(false)
 	_spitter = _spawn(Enemy.Kind.SPITTER, Vector3(14, 0, 0))
 	_charger = _spawn(Enemy.Kind.CHARGER, Vector3(0, 0, -9))
+	_charger._ability_t = 0.1  # dash right away; the random cooldown made this test flaky
 	_elite = _spawn(Enemy.Kind.ELITE, Vector3(-6, 0, 6))
 
 

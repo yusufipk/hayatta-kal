@@ -7,6 +7,9 @@ signal xp_changed(xp: int, need: int, level: int)
 signal leveled_up
 
 const RADIUS := 0.4
+## Angle between neighbouring arrows of a multishot fan. Small enough that a
+## two-arrow fan (no centre arrow) still hits a standing target at spitter range.
+const FAN_DEGREES := 6.0
 const MODEL_PATH := "res://assets/models/hero.glb"
 const IDLE_PATH := "res://assets/models/hero_idle.glb"
 
@@ -29,6 +32,8 @@ var xp := 0
 var level := 1
 var xp_need := 5
 var pending_levels := 0
+## Gold collected this run; Main banks it into the Shop when the run ends.
+var gold := 0
 var taken: Dictionary = {}
 var dead := false
 var projectile_parent: Node
@@ -114,7 +119,7 @@ func _nearest_enemy() -> Enemy:
 
 func _shoot(dir: Vector3) -> void:
 	Audio.play("shoot", -10.0)
-	var spread := deg_to_rad(11.0)
+	var spread := deg_to_rad(FAN_DEGREES)
 	for i in shots:
 		var offset := (i - (shots - 1) / 2.0) * spread
 		var p := Projectile.new()

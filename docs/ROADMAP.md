@@ -24,12 +24,13 @@ Harita ekranı, 6 bölüm, hikaye metinleri, zafer/ölüm akışı, tükenmeyen 
 Altı yeni kart, hepsi kodla (yeni 3B asset yok): **Delen Ok** (oklar +1 düşmanı deler), **Keskin Göz** (kritik şansı, 2 kat hasar), **Şifalı Ruh** (saniyede can yenileme), **Mıknatıs** (toplama alanı), **Dönen Bıçaklar** (etrafında dönen bıçaklar), **Patlayan Ok** (çarpınca alan hasarı). Kart ikonları `assets/icons/<kart id>.png`; ikonlar gelene kadar geçici ikonlar kullanılır, kullanıcı aynı dosya adlarıyla kendi çizimlerini koyar (prompt'lar `docs/ICON_PROMPTS.md`).
 Sonraya kalanlar: sekme, zincir yıldırım, yavaşlatma, can çalma, kart nadirlikleri ve iki kartın maksimumundan doğan "evrim" kartları.
 
-### Aşama 3: Boss ve düşman cilası (şimdi)
+### Aşama 3: Boss ve düşman cilası (tamamlandı)
 Her bölümün son dalgasında boss (yerdeki uyarı dairesiyle yumruk, yardımcı çağırma; canı yarıya inince üçlü yumruk). Sonsuz modda her 10. dalgada boss. Bölünen düşman (ölünce iki minik düşman). Her bölümün bossunun adı ve rengi farklı.
 Sonraya kalan: bölümlere özel düşman karışımı.
 
-### Aşama 4: Hikaye ve dükkan
-Bölümler arası diyalog kartları, final sahnesi. Bölüm sonunda altın ve haritada kalıcı geliştirme dükkanı (kalıcı bonuslar bölüm başında uygulanır).
+### Aşama 4: Hikaye ve dükkan (tamamlandı)
+Her bölümün ilk girişinde kısa bir diyalog (Yaşlı Kâhin, Avcı, Lanet), ilk temizlemede çıkış diyaloğu, son bölümde final sahnesi. Düşmanlar altın bırakır: zaferde hepsi, ölümde yarısı kasaya girer. Haritadaki dükkandan dört kalıcı küçük bonus alınır (can, hasar, hız, toplama alanı); seviye, XP ve kartlar yine her bölümde sıfırdan başlar.
+Sonraya kalanlar: bölüm sonu özeti, daha fazla dükkan ürünü, sonsuz mod için ayrı rekor tablosu.
 
 ### Aşama 5: Cilalama
 Parçacık efektleri, bölüme özel müzik tonu/ses, ayarlar menüsü, denge turu.

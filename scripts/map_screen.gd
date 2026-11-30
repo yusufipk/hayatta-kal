@@ -20,6 +20,10 @@ var _info: Label
 var _story: Label
 var _start: Button
 var _confirm: ConfirmationDialog
+var _gold_label: Label
+var _shop: Control
+var _shop_gold: Label
+var _shop_rows: VBoxContainer
 
 
 func _ready() -> void:
@@ -79,13 +83,16 @@ func _build_ui() -> void:
 	var endless := _button("Sonsuz Mod", 24)
 	endless.pressed.connect(func() -> void: _go(Campaign.ENDLESS))
 	box.add_child(endless)
+	var shop := _button("Dükkan", 24)
+	shop.pressed.connect(_open_shop)
+	box.add_child(shop)
 	var reset := _button("İlerlemeyi sıfırla", 18)
 	reset.pressed.connect(func() -> void: _confirm.popup_centered())
 	box.add_child(reset)
 
 	_confirm = ConfirmationDialog.new()
 	_confirm.title = "Emin misin?"
-	_confirm.dialog_text = "Tüm bölüm ilerlemesi ve kahramanın gelişimi silinecek."
+	_confirm.dialog_text = "Tüm bölüm ilerlemesi, altın ve dükkan geliştirmeleri silinecek."
 	_confirm.ok_button_text = "Sıfırla"
 	_confirm.cancel_button_text = "Vazgeç"
 	_confirm.confirmed.connect(func() -> void:
@@ -93,6 +100,10 @@ func _build_ui() -> void:
 		_sel = 0
 		_refresh())
 	add_child(_confirm)
+	_gold_label = _label("", 28, Color(1, 0.85, 0.4))
+	_gold_label.position = Vector2(1100, 40)
+	add_child(_gold_label)
+	_build_shop()
 
 	var hint := _label("← →  bölüm seç     Enter  başla", 20, INK.darkened(0.35))
 	hint.position = Vector2(60, 840)
@@ -131,7 +142,74 @@ func _button(text: String, size: int) -> Button:
 	return b
 
 
+func _build_shop() -> void:
+	_shop = ColorRect.new()
+	(_shop as ColorRect).color = Color(0, 0, 0, 0.6)
+	_shop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_shop.visible = false
+	add_child(_shop)
+	var panel := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.1, 0.07, 0.05, 0.97)
+	sb.border_color = GOLD
+	sb.set_border_width_all(3)
+	sb.set_corner_radius_all(14)
+	sb.set_content_margin_all(30)
+	panel.add_theme_stylebox_override("panel", sb)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_shop.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 14)
+	box.custom_minimum_size = Vector2(760, 0)
+	panel.add_child(box)
+	box.add_child(_label("Dükkan", 44, GOLD))
+	_shop_gold = _label("", 28, Color(1, 0.85, 0.4))
+	box.add_child(_shop_gold)
+	_shop_rows = VBoxContainer.new()
+	_shop_rows.add_theme_constant_override("separation", 12)
+	box.add_child(_shop_rows)
+	var note := _label("Kalıcı küçük bonuslar. Seviye, XP ve kartlar yine her bölümde sıfırdan başlar.", 18, INK.darkened(0.3))
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(note)
+	var close := _button("Kapat  (Esc)", 24)
+	close.pressed.connect(func() -> void: _shop.visible = false)
+	box.add_child(close)
+
+
+func _open_shop() -> void:
+	_refresh_shop()
+	_shop.visible = true
+
+
+func _refresh_shop() -> void:
+	_shop_gold.text = "Altın  %d" % Shop.gold()
+	_gold_label.text = "Altın  %d" % Shop.gold()
+	for c in _shop_rows.get_children():
+		c.queue_free()
+	for item in Shop.ITEMS:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 16)
+		var info := _label("%s   %s" % [item.title, item.desc], 24, INK)
+		info.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(info)
+		row.add_child(_label("%d / %d" % [Shop.level(item.id), item.max], 24, Color(0.75, 0.9, 1)))
+		var cost := Shop.cost(item.id)
+		var buy := _button("Tamam" if cost < 0 else "Al  (%d)" % cost, 22)
+		buy.custom_minimum_size = Vector2(150, 0)
+		buy.disabled = cost < 0 or cost > Shop.gold()
+		buy.pressed.connect(func() -> void:
+			if Shop.buy(item.id):
+				Audio.play("card_pick", -6.0, 0.0)
+			_refresh_shop())
+		row.add_child(buy)
+		_shop_rows.add_child(row)
+
+
 func _refresh() -> void:
+	_gold_label.text = "Altın  %d" % Shop.gold()
 	var s := Campaign.stage(_sel)
 	_name.text = "%d. %s" % [_sel + 1, s.name]
 	var done := "   ✓ tamamlandı" if Campaign.is_completed(_sel) else ""
@@ -185,6 +263,11 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _shop.visible:
+		if event is InputEventKey and event.pressed and (event as InputEventKey).physical_keycode == KEY_ESCAPE:
+			_shop.visible = false
+			get_viewport().set_input_as_handled()
+		return
 	if not event is InputEventKey or not event.pressed or event.echo or _confirm.visible:
 		return
 	match (event as InputEventKey).physical_keycode:

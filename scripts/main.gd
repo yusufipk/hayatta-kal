@@ -12,6 +12,8 @@ const MAP := "res://scenes/map.tscn"
 @onready var level_up: LevelUpScreen = $LevelUp
 @onready var camera: Camera3D = $Camera3D
 
+var dialogue: DialogueScreen
+
 var elapsed := 0.0
 var best_time := 0.0
 var game_over := false
@@ -21,6 +23,7 @@ var _endless := true
 var _stage_index := 0
 var _won := false
 var _win_pending := false
+var _last_gold := -1
 
 
 static func ensure_input() -> void:
@@ -50,6 +53,9 @@ func _ready() -> void:
 	player.leveled_up.connect(_on_leveled_up)
 	player.died.connect(_on_died)
 	level_up.chosen.connect(_on_upgrade_chosen)
+	dialogue = DialogueScreen.new()
+	add_child(dialogue)
+	Shop.apply(player)
 	director.player = player
 	director.enemy_parent = $Enemies
 	director.gem_parent = $Gems
@@ -67,7 +73,7 @@ func _ready() -> void:
 		hud.max_waves = s.waves
 		hud.stage_name = "%d. %s" % [_stage_index + 1, s.name]
 	Audio.music()
-	director.start()
+	_begin_stage()
 	_autopilot = Autopilot.enabled()
 	if _autopilot:
 		player.autopilot = true
@@ -77,7 +83,26 @@ func _ready() -> void:
 	camera.look_at(player.global_position + Vector3(0, 0.5, 0))
 
 
+## Plays the stage's intro dialogue the first time, then starts the waves.
+func _begin_stage() -> void:
+	var intro := [] if _endless else Story.take_intro(_stage_index)
+	if intro.is_empty():
+		director.start()
+		return
+	get_tree().paused = true
+	dialogue.finished.connect(_on_intro_done, CONNECT_ONE_SHOT)
+	dialogue.play(intro)
+
+
+func _on_intro_done() -> void:
+	get_tree().paused = false
+	director.start()
+
+
 func _process(delta: float) -> void:
+	if player.gold != _last_gold:
+		_last_gold = player.gold
+		hud.set_gold(player.gold)
 	if not game_over and not get_tree().paused:
 		elapsed += delta
 	hud.set_time(elapsed, best_time)
@@ -148,7 +173,11 @@ func _win() -> void:
 		return
 	_won = true
 	game_over = true
+	var first_clear := not Campaign.is_completed(_stage_index)
 	Campaign.complete(_stage_index)
+	var banked := player.gold
+	if not _autopilot:
+		Shop.add_gold(banked)
 	Audio.play("level_up", -2.0, 0.0)
 	var last := _stage_index == Campaign.count() - 1
 	if _autopilot:
@@ -156,11 +185,16 @@ func _win() -> void:
 		get_tree().create_timer(1.0).timeout.connect(_to_map)
 		return
 	get_tree().paused = true
+	dialogue.finished.connect(_show_victory.bind(last, banked), CONNECT_ONE_SHOT)
+	dialogue.play(Story.outro(_stage_index) if first_clear else [])
+
+
+func _show_victory(last: bool, banked: int) -> void:
 	if last:
-		hud.show_victory("LANET KIRILDI!", "Kara Kale düştü. Köyler artık güvende.")
+		hud.show_victory("LANET KIRILDI!", "Kara Kale düştü. Köyler artık güvende.", banked)
 	else:
 		hud.show_victory("BÖLÜM TAMAMLANDI", "%s temizlendi. Yeni yol açıldı: %s" % [
-			Campaign.stage(_stage_index).name, Campaign.stage(_stage_index + 1).name])
+			Campaign.stage(_stage_index).name, Campaign.stage(_stage_index + 1).name], banked)
 
 
 func _on_died() -> void:
@@ -176,8 +210,10 @@ func _on_died() -> void:
 	if record:
 		best_time = elapsed
 		save_best(best_time)
+	var banked := player.gold / 2
+	Shop.add_gold(banked)
 	get_tree().paused = true
-	hud.show_game_over(elapsed, best_time, record)
+	hud.show_game_over(elapsed, best_time, record, banked)
 
 
 static func load_best() -> float:

@@ -47,14 +47,19 @@ func _physics_process(delta: float) -> void:
 	if _age > LIFE:
 		queue_free()
 		return
+	# Test the whole path travelled this frame, not just the end point: an enemy
+	# standing on the hero would otherwise sit behind the arrow's spawn point
+	# and never be hit.
+	var from := Vector2(global_position.x, global_position.z)
 	global_position += dir * SPEED * delta
-	var p := global_position
+	var to := Vector2(global_position.x, global_position.z)
 	for e in get_tree().get_nodes_in_group(&"enemies"):
 		var en := e as Enemy
 		if en.get_instance_id() in _hit:
 			continue
-		var d := Vector2(en.global_position.x - p.x, en.global_position.z - p.z)
-		if d.length() < en.radius + HIT_RADIUS:
+		var at := Vector2(en.global_position.x, en.global_position.z)
+		var closest := Geometry2D.get_closest_point_to_segment(at, from, to)
+		if at.distance_to(closest) < en.radius + HIT_RADIUS:
 			en.hit(damage, dir)
 			_hit.append(en.get_instance_id())
 			if pierce > 0:

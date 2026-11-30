@@ -14,7 +14,7 @@ func _ready() -> void:
 		"test_campaign_defaults", "test_campaign_complete", "test_campaign_corrupt_save",
 		"test_roll_never_empty", "test_cap_bonus", "test_wave_size",
 		"test_kind_unlocks", "test_pick_kind_order", "test_late_scaling",
-		"test_boss_rules", "test_every_card_applies", "test_every_card_has_icon", "test_every_card_is_dealt", "test_crit_roll",
+		"test_boss_rules", "test_shop", "test_story_data", "test_dialogue", "test_every_card_applies", "test_every_card_has_icon", "test_every_card_is_dealt", "test_crit_roll",
 	]:
 		Campaign.save_path = TEST_SAVE
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
@@ -178,3 +178,75 @@ func test_boss_rules() -> void:
 	check(WaveDirector.boss_due(10, 0, 0), "endless: boss on wave 10")
 	check(not WaveDirector.boss_due(11, 0, 0), "endless: no boss on wave 11")
 	check(WaveDirector.boss_due(20, 0, 0), "endless: boss on wave 20")
+
+
+func test_shop() -> void:
+	check(Shop.gold() == 0, "fresh save has no gold")
+	Shop.add_gold(49)
+	check(not Shop.buy("hp"), "cannot buy with too little gold")
+	Shop.add_gold(1)
+	check(Shop.buy("hp"), "buy with exact gold")
+	check(Shop.gold() == 0 and Shop.level("hp") == 1, "buying spends gold and levels up")
+	check(Shop.cost("hp") == 100, "next level costs more")
+	Shop.add_gold(100000)
+	for i in 6:
+		Shop.buy("hp")
+	check(Shop.level("hp") == 5 and Shop.cost("hp") == -1, "item stops at its max level")
+	check(not Shop.buy("hp"), "cannot buy past max")
+	check(not Shop.buy("nonsense") and Shop.cost("nonsense") == -1, "unknown item cannot be bought")
+	Shop.buy("damage")
+	Shop.buy("speed")
+	Shop.buy("magnet")
+	var p := Player.new()
+	Shop.apply(p)
+	check(is_equal_approx(p.max_hp, 150.0) and p.hp == p.max_hp, "armour adds 50 health")
+	check(is_equal_approx(p.damage, 10.5), "bow adds 5% damage")
+	check(is_equal_approx(p.move_speed, 6.0 * 1.03), "legs add 3% speed")
+	check(is_equal_approx(p.pickup_radius, 4.5 * 1.15), "pocket adds 15% pickup radius")
+	p.free()
+	Campaign.reset()
+	check(Shop.gold() == 0 and Shop.level("hp") == 0, "reset clears gold and shop levels")
+	var cfg := ConfigFile.new()
+	cfg.set_value("shop", "gold", "lots")
+	cfg.set_value("shop", "levels", 7)
+	cfg.save(TEST_SAVE)
+	check(Shop.gold() == 0 and Shop.level("hp") == 0, "corrupt shop data falls back to nothing")
+
+
+func test_story_data() -> void:
+	check(Story.INTRO.size() == Campaign.count(), "one intro per stage")
+	check(Story.OUTRO.size() == Campaign.count(), "one outro per stage")
+	for pages in Story.INTRO + Story.OUTRO:
+		check(not pages.is_empty(), "every story block has pages")
+		for page in pages:
+			check(page.size() == 2 and page[0] is String and page[1] is String and page[1] != "", "page is [speaker, text]")
+	if Autopilot.enabled():
+		return
+	check(Story.take_intro(4) == Story.INTRO[4], "first visit plays the intro")
+	check(Story.take_intro(4).is_empty(), "a retry does not replay the intro")
+	Campaign.complete(5)
+	check(Story.take_intro(5).is_empty(), "a cleared stage has no intro")
+	Story.skip = true
+	check(Story.take_intro(3).is_empty() and Story.outro(0).is_empty(), "skip silences all story")
+	Story.skip = false
+	check(not Story.outro(0).is_empty(), "outro available when not skipping")
+
+
+func test_dialogue() -> void:
+	var d := DialogueScreen.new()
+	add_child(d)
+	var done := [0]
+	d.finished.connect(func() -> void: done[0] += 1)
+	var pages := [["A", "bir"], ["", "iki"]]
+	d.play(pages)
+	check(d.is_open(), "dialogue opens")
+	d.advance()
+	check(d.is_open() and done[0] == 0, "still open on the second page")
+	d.advance()
+	check(not d.is_open() and done[0] == 1, "closes and finishes after the last page")
+	d.play([])
+	check(not d.is_open() and done[0] == 2, "empty dialogue finishes at once")
+	d.play(pages)
+	d.skip()
+	check(not d.is_open() and done[0] == 3, "skip closes and finishes")
+	d.free()

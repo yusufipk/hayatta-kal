@@ -19,6 +19,8 @@ func _ready() -> void:
 	_main.player.set_physics_process(false)
 	_main.player.max_hp = 1e9
 	_main.player.hp = 1e9
+	await _test_point_blank()
+	await _test_even_multishot()
 	await _test_pierce()
 	await _test_explosive()
 	await _test_orbit()
@@ -59,6 +61,26 @@ func _check(ok: bool, what: String) -> void:
 	if not ok:
 		_failed = true
 		printerr("FAIL: " + what)
+
+
+func _test_point_blank() -> void:
+	var on_hero := _spawn(Vector3(0.05, 0, 0.05))
+	_main.player._shoot(Vector3(1, 0, 1).normalized())
+	await _wait(0.4)
+	_check(_hurt(on_hero), "an enemy standing on the hero can still be hit")
+	await _clear()
+
+
+func _test_even_multishot() -> void:
+	# Spitters stand still 12 units away; a two-arrow fan with no centre arrow
+	# must still hit them.
+	_main.player.shots = 2
+	var far := _spawn(Vector3(12, 0, 0))
+	_main.player._shoot(Vector3.RIGHT)
+	await _wait(0.8)
+	_check(_hurt(far), "a two-arrow fan hits a standing enemy 12 units away")
+	await _clear()
+	_main.player.shots = 1
 
 
 func _test_pierce() -> void:

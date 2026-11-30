@@ -22,6 +22,9 @@ var _win_sub: Label
 var max_waves := 0
 var stage_name := ""
 
+var _gold: Label
+var _over_gold: Label
+var _win_gold: Label
 var _boss_box: Control
 var _boss_name: Label
 var _boss_bar: ProgressBar
@@ -64,6 +67,9 @@ func _ready() -> void:
 	hp_box.add_child(_hp_text)
 	_wave = _label(24, Color(0.9, 0.9, 0.9))
 	tl.add_child(_wave)
+	_gold = _label(20, Color(1, 0.85, 0.4))
+	tl.add_child(_gold)
+	set_gold(0)
 
 	# Bottom: XP bar across the screen.
 	_xp_bar = _bar(Color(0.25, 0.85, 1.0))
@@ -138,7 +144,8 @@ func _build_game_over(root: Control) -> void:
 	_over_best = _label(28, Color(1, 0.85, 0.45))
 	_over_record = _label(32, Color(0.5, 1, 0.6))
 	_over_hint = _label(26, Color(0.85, 0.85, 0.85))
-	for c in [_over_time, _over_best, _over_record, _over_hint]:
+	_over_gold = _label(28, Color(1, 0.85, 0.4))
+	for c in [_over_time, _over_best, _over_record, _over_gold, _over_hint]:
 		box.add_child(c)
 
 
@@ -177,7 +184,8 @@ func _build_victory(root: Control) -> void:
 	_win_sub = _label(34, Color(1, 0.88, 0.5))
 	var hint := _label(26, Color(0.85, 0.85, 0.85))
 	hint.text = "Haritaya dönmek için Enter"
-	for c in [_win_title, _win_sub, hint]:
+	_win_gold = _label(30, Color(1, 0.85, 0.4))
+	for c in [_win_title, _win_sub, _win_gold, hint]:
 		box.add_child(c)
 
 
@@ -235,7 +243,12 @@ func hide_boss() -> void:
 	_boss_box.visible = false
 
 
-func show_game_over(t: float, best: float, record: bool) -> void:
+func set_gold(n: int) -> void:
+	_gold.text = "Altın  %d" % n
+
+
+func show_game_over(t: float, best: float, record: bool, gold := 0) -> void:
+	_over_gold.text = "+%d altın" % gold if gold > 0 else ""
 	_over_time.text = "Hayatta kaldığın süre  " + fmt(t)
 	_over_best.text = "En iyi  " + fmt(best)
 	_over_record.text = "Yeni rekor!" if record else ""
@@ -249,7 +262,8 @@ func show_game_over(t: float, best: float, record: bool) -> void:
 	create_tween().tween_property(_over, "modulate:a", 1.0, 0.6)
 
 
-func show_victory(title: String, sub: String) -> void:
+func show_victory(title: String, sub: String, gold := 0) -> void:
+	_win_gold.text = "+%d altın" % gold if gold > 0 else ""
 	_win_title.text = title
 	_win_sub.text = sub
 	_win.visible = true

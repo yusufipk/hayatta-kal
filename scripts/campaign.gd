@@ -90,11 +90,12 @@ static func complete(i: int) -> void:
 	cfg.save(save_path)
 
 
-## Clears campaign progress; the endless best time is kept.
+## Clears campaign progress, gold and shop levels; the endless best time is kept.
 static func reset() -> void:
 	var cfg := _load()
-	if cfg.has_section("campaign"):
-		cfg.erase_section("campaign")
+	for section in ["campaign", "shop"]:
+		if cfg.has_section(section):
+			cfg.erase_section(section)
 	cfg.save(save_path)
 
 
