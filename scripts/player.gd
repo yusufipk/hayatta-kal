@@ -173,7 +173,7 @@ func take_damage(amount: float) -> void:
 
 ## XP needed to leave level `lvl`.
 static func xp_for(lvl: int) -> int:
-	return int(4 + lvl * 2.5 + pow(lvl, 1.45))
+	return int(4 + lvl * 2.0 + pow(lvl, 1.35))
 
 
 ## XP this hero needs to leave level `lvl` (stage multiplier included).

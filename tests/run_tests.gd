@@ -414,13 +414,13 @@ func test_endless_ease() -> void:
 		last = d.mult
 	dir.free()
 	check(WaveDirector.endless_xp_mult(8) == 1.0, "endless XP cost is flat up to wave 8")
-	check(is_equal_approx(WaveDirector.endless_xp_mult(14), 2.08), "wave 14 levels cost 2.08x")
+	check(is_equal_approx(WaveDirector.endless_xp_mult(14), 1.84), "wave 14 levels cost 1.84x")
 	check(WaveDirector.endless_xp_mult(30) > WaveDirector.endless_xp_mult(20), "endless XP cost keeps growing")
 	for eff in range(1, 11):
 		check(WaveDirector.eased(eff, true) == eff, "endless waves up to 10 are not eased (%d)" % eff)
 	check(WaveDirector.eased(11, true) == 10, "wave 11 of endless feels like wave 10")
-	check(WaveDirector.eased(14, true) == 12, "wave 14 of endless feels like wave 12")
-	check(WaveDirector.eased(30, true) == 21, "wave 30 of endless feels like wave 21")
+	check(WaveDirector.eased(14, true) == 11, "wave 14 of endless feels like wave 11")
+	check(WaveDirector.eased(30, true) == 19, "wave 30 of endless feels like wave 19")
 	var prev := 0
 	for eff in range(1, 120):
 		var e := WaveDirector.eased(eff, true)
