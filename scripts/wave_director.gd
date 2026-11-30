@@ -39,7 +39,7 @@ func start() -> void:
 func _next_wave() -> void:
 	wave += 1
 	_wave_t = 0.0
-	_to_spawn += wave_size(wave + wave_offset)
+	_to_spawn += wave_size(_eff())
 	_interval = 13.0 / float(_to_spawn)
 	_spawn_t = 0.0
 	_side = randi() % 4
@@ -53,6 +53,24 @@ static func boss_due(wave_no: int, offset: int, last_wave: int) -> bool:
 	if last_wave > 0:
 		return wave_no == last_wave
 	return (wave_no + offset) % 10 == 0
+
+
+## Endless mode eases off after this wave: difficulty then grows at only
+## ENDLESS_EASE of the wave rate, so waves 11+ stay manageable longer.
+const ENDLESS_EASE_FROM := 10
+const ENDLESS_EASE := 0.75
+
+
+## The difficulty level used for counts, strength and enemy kinds. Campaign
+## stages use the effective wave as is.
+static func eased(eff: int, endless: bool) -> int:
+	if not endless or eff <= ENDLESS_EASE_FROM:
+		return eff
+	return ENDLESS_EASE_FROM + int((eff - ENDLESS_EASE_FROM) * ENDLESS_EASE)
+
+
+func _eff() -> int:
+	return eased(wave + wave_offset, max_waves == 0)
 
 
 static func wave_size(n: int) -> int:
@@ -128,7 +146,7 @@ func _edge_point(side: int) -> Vector3:
 
 
 func _spawn_boss() -> void:
-	var eff := wave + wave_offset
+	var eff := _eff()
 	var b := Boss.new()
 	b.setup(Enemy.Kind.BOSS, hp_mult(eff), speed_mult(eff), dmg_mult(eff))
 	b.title = boss_title
@@ -143,7 +161,7 @@ func _spawn_boss() -> void:
 func _spawn_cluster(n: int) -> void:
 	# Most clusters come from this wave's main side, the rest from anywhere.
 	var base := _edge_point(_side if randf() < 0.6 else randi() % 4)
-	var eff := wave + wave_offset
+	var eff := _eff()
 	for i in n:
 		var e := Enemy.new()
 		e.setup(pick_kind(eff, randf()), hp_mult(eff), speed_mult(eff), dmg_mult(eff))

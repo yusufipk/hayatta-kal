@@ -241,6 +241,11 @@ func _flash_banner(text: String) -> void:
 	tw.tween_property(_banner, "modulate:a", 0.0, 0.5)
 
 
+## A large message in the middle of the screen that fades out.
+func show_message(text: String) -> void:
+	_flash_banner(text)
+
+
 func show_boss(title: String, hp: float, max_hp: float) -> void:
 	_boss_name.text = title
 	set_boss_hp(hp, max_hp)

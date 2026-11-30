@@ -71,10 +71,18 @@ func _test_boss() -> void:
 	_check(_count(Enemy.Kind.FAST) >= 3, "summoned fast enemies are in play")
 	_main.player.hp = 1e9
 	boss.hit(boss.max_hp * 0.4, Vector3.RIGHT)
+	_main.player.max_hp = 100.0
+	_main.player.hp = 40.0
+	var gold_before := _main.player.gold
 	_check(_main.hud._boss_bar.value < _main.hud._boss_bar.max_value, "boss bar follows boss health")
 	boss.hit(boss.max_hp, Vector3.RIGHT)
 	await _wait(0.5)
 	_check(not _main.hud._boss_box.visible, "boss bar hidden once the boss is dead")
+	_check(_main.player.hp == _main.player.max_hp, "killing a boss in endless mode heals the hero fully")
+	_check(_main.player.gold >= gold_before + Main.BOSS_BONUS_GOLD, "the boss pays bonus gold")
+	_check(_main._choosing and _main.level_up._root.visible, "the boss offers a bonus card")
+	_main._on_upgrade_chosen("damage")
+	_check(not get_tree().paused and _main.player.pending_levels == 0, "picking the bonus card resumes the game")
 	_check(not is_instance_valid(boss) or boss.dying, "boss died")
 
 

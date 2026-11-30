@@ -7,6 +7,8 @@ extends Node3D
 const SAVE_PATH := "user://save.cfg"
 const CAM_OFFSET := Vector3(0, 11.0, 7.0)
 const MAP := "res://scenes/map.tscn"
+## Gold for killing a boss, on top of what the boss itself drops.
+const BOSS_BONUS_GOLD := 50
 @onready var player: Player = $Player
 @onready var hud: Hud = $HUD
 @onready var director: WaveDirector = $WaveDirector
@@ -29,6 +31,7 @@ var _won := false
 var _win_pending := false
 var _last_gold := -1
 var _shake := 0.0
+var _card_heading := LevelUpScreen.DEFAULT_TITLE
 var _last_hp := 0.0
 
 
@@ -187,7 +190,8 @@ func _on_leveled_up() -> void:
 	get_tree().paused = true
 	Audio.play("level_up", -3.0, 0.0)
 	Fx.burst(self, player.global_position + Vector3(0, 1.0, 0), UiKit.GOLD, 24, 6.0, 0.15, 0.7)
-	level_up.open(choices)
+	level_up.open(choices, _card_heading)
+	_card_heading = LevelUpScreen.DEFAULT_TITLE
 	if _autopilot:
 		_on_upgrade_chosen.call_deferred(choices.pick_random().id)
 		level_up.close()
@@ -209,7 +213,26 @@ func _on_boss_spawned(boss: Boss) -> void:
 	hud.show_boss(boss.title, boss.hp, boss.max_hp)
 	boss.health_changed.connect(hud.set_boss_hp)
 	boss.defeated.connect(hud.hide_boss)
+	boss.defeated.connect(_on_boss_defeated)
 	boss.slammed.connect(func() -> void: shake(0.3))
+
+
+## Killing a boss pays extra gold. In endless mode it also heals the hero fully
+## and offers a bonus card (a stage's boss ends the stage, so a card is moot).
+func _on_boss_defeated() -> void:
+	if game_over:
+		return
+	player.gold += BOSS_BONUS_GOLD
+	if not _endless:
+		hud.show_message("BOSS YENİLDİ!")
+		return
+	player.hp = player.max_hp
+	player.health_changed.emit(player.hp, player.max_hp)
+	hud.show_message("BOSS YENİLDİ!\nTam can + bonus kart")
+	if not _choosing:
+		_card_heading = "Boss ödülü! Bir güç seç"
+	player.pending_levels += 1
+	_on_leveled_up()
 
 
 func _on_stage_cleared() -> void:

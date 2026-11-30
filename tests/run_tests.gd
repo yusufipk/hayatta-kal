@@ -14,7 +14,7 @@ func _ready() -> void:
 		"test_campaign_defaults", "test_campaign_complete", "test_campaign_corrupt_save",
 		"test_roll_never_empty", "test_cap_bonus", "test_wave_size",
 		"test_kind_unlocks", "test_pick_kind_order", "test_late_scaling",
-		"test_boss_rules", "test_stats_panel", "test_floating_text_cap", "test_settings", "test_fx_cap", "test_start_levels", "test_shop", "test_story_data", "test_dialogue", "test_every_card_applies", "test_every_card_has_icon", "test_every_card_is_dealt", "test_crit_roll",
+		"test_boss_rules", "test_endless_ease", "test_stats_panel", "test_floating_text_cap", "test_settings", "test_fx_cap", "test_start_levels", "test_shop", "test_story_data", "test_dialogue", "test_every_card_applies", "test_every_card_has_icon", "test_every_card_is_dealt", "test_crit_roll",
 	]:
 		Campaign.save_path = TEST_SAVE
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
@@ -367,3 +367,18 @@ func test_floating_text_cap() -> void:
 	check(Fx.texts == Fx.MAX_TEXTS and parent.get_child_count() == Fx.MAX_TEXTS, "floating texts are capped at %d (%d)" % [Fx.MAX_TEXTS, Fx.texts])
 	Fx.reset()
 	parent.free()
+
+
+func test_endless_ease() -> void:
+	for eff in range(1, 11):
+		check(WaveDirector.eased(eff, true) == eff, "endless waves up to 10 are not eased (%d)" % eff)
+	check(WaveDirector.eased(11, true) == 10, "wave 11 of endless feels like wave 10")
+	check(WaveDirector.eased(14, true) == 13, "wave 14 of endless feels like wave 13")
+	check(WaveDirector.eased(30, true) == 25, "wave 30 of endless feels like wave 25")
+	var prev := 0
+	for eff in range(1, 120):
+		var e := WaveDirector.eased(eff, true)
+		check(e >= prev and e <= eff, "eased difficulty never drops or exceeds the wave (%d)" % eff)
+		prev = e
+	for eff in [1, 12, 30]:
+		check(WaveDirector.eased(eff, false) == eff, "campaign stages are never eased (%d)" % eff)
