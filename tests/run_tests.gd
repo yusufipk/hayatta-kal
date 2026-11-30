@@ -419,8 +419,8 @@ func test_endless_ease() -> void:
 	for eff in range(1, 11):
 		check(WaveDirector.eased(eff, true) == eff, "endless waves up to 10 are not eased (%d)" % eff)
 	check(WaveDirector.eased(11, true) == 10, "wave 11 of endless feels like wave 10")
-	check(WaveDirector.eased(14, true) == 13, "wave 14 of endless feels like wave 13")
-	check(WaveDirector.eased(30, true) == 25, "wave 30 of endless feels like wave 25")
+	check(WaveDirector.eased(14, true) == 12, "wave 14 of endless feels like wave 12")
+	check(WaveDirector.eased(30, true) == 23, "wave 30 of endless feels like wave 23")
 	var prev := 0
 	for eff in range(1, 120):
 		var e := WaveDirector.eased(eff, true)
