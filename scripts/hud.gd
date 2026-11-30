@@ -22,6 +22,10 @@ var _win_sub: Label
 var max_waves := 0
 var stage_name := ""
 
+var _boss_box: Control
+var _boss_name: Label
+var _boss_bar: ProgressBar
+
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -81,6 +85,7 @@ func _ready() -> void:
 	_banner.modulate.a = 0
 	root.add_child(_banner)
 
+	_build_boss_bar(root)
 	_build_game_over(root)
 	_build_victory(root)
 	set_health(100, 100)
@@ -137,6 +142,25 @@ func _build_game_over(root: Control) -> void:
 		box.add_child(c)
 
 
+func _build_boss_bar(root: Control) -> void:
+	_boss_box = Control.new()
+	_boss_box.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_boss_box.offset_left = -280
+	_boss_box.offset_right = 280
+	_boss_box.offset_top = 112
+	_boss_box.offset_bottom = 146
+	_boss_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_boss_box.visible = false
+	root.add_child(_boss_box)
+	_boss_bar = _bar(Color(0.7, 0.2, 0.75))
+	_boss_bar.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_boss_box.add_child(_boss_bar)
+	_boss_name = _label(20, Color.WHITE)
+	_boss_name.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_boss_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_boss_box.add_child(_boss_name)
+
+
 func _build_victory(root: Control) -> void:
 	_win = ColorRect.new()
 	(_win as ColorRect).color = Color(0.03, 0.05, 0.03, 0.72)
@@ -184,11 +208,31 @@ func set_wave(n: int) -> void:
 	_wave.text = w
 	if max_waves > 0 and n == max_waves:
 		w = "Son dalga!"
-	_banner.text = stage_name + "\n" + w if n == 1 and stage_name != "" else w
+	_flash_banner(stage_name + "\n" + w if n == 1 and stage_name != "" else w)
+
+
+func _flash_banner(text: String) -> void:
+	_banner.text = text
 	var tw := create_tween()
 	tw.tween_property(_banner, "modulate:a", 1.0, 0.25)
 	tw.tween_interval(1.2)
 	tw.tween_property(_banner, "modulate:a", 0.0, 0.5)
+
+
+func show_boss(title: String, hp: float, max_hp: float) -> void:
+	_boss_name.text = title
+	set_boss_hp(hp, max_hp)
+	_boss_box.visible = true
+	_flash_banner("BOSS\n" + title)
+
+
+func set_boss_hp(hp: float, max_hp: float) -> void:
+	_boss_bar.max_value = max_hp
+	_boss_bar.value = hp
+
+
+func hide_boss() -> void:
+	_boss_box.visible = false
 
 
 func show_game_over(t: float, best: float, record: bool) -> void:

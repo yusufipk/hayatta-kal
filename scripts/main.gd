@@ -56,11 +56,14 @@ func _ready() -> void:
 	director.wave_started.connect(hud.set_wave)
 	director.wave_started.connect(func(_n: int) -> void: Audio.play("wave", -4.0, 0.0))
 	director.stage_cleared.connect(_on_stage_cleared)
+	director.boss_spawned.connect(_on_boss_spawned)
 	if not _endless:
 		_stage_index = clampi(Campaign.selected, 0, Campaign.count() - 1)
 		var s := Campaign.stage(_stage_index)
 		director.max_waves = s.waves
 		director.wave_offset = s.wave_offset
+		director.boss_title = s.boss.name
+		director.boss_tint = s.boss.tint
 		hud.max_waves = s.waves
 		hud.stage_name = "%d. %s" % [_stage_index + 1, s.name]
 	Audio.music()
@@ -124,6 +127,12 @@ func _on_upgrade_chosen(id: String) -> void:
 		_on_leveled_up()
 	elif _win_pending:
 		_win()
+
+
+func _on_boss_spawned(boss: Boss) -> void:
+	hud.show_boss(boss.title, boss.hp, boss.max_hp)
+	boss.health_changed.connect(hud.set_boss_hp)
+	boss.defeated.connect(hud.hide_boss)
 
 
 func _on_stage_cleared() -> void:

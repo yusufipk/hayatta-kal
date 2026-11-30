@@ -6,6 +6,7 @@ extends Node
 
 signal wave_started(n: int)
 signal stage_cleared
+signal boss_spawned(boss: Boss)
 
 const WAVE_TIME := 20.0
 const MAX_ALIVE := 150
@@ -20,6 +21,9 @@ var max_waves := 0
 ## Added to the wave number for enemy count and strength (later stages).
 var wave_offset := 0
 var cleared := false
+## Look of the boss: stages set these; endless mode keeps the defaults.
+var boss_title := "Lanetin Gölgesi"
+var boss_tint := Color(0.7, 0.5, 1.0)
 
 var _wave_t := 0.0
 var _to_spawn := 0
@@ -40,6 +44,15 @@ func _next_wave() -> void:
 	_spawn_t = 0.0
 	_side = randi() % 4
 	wave_started.emit(wave)
+	if boss_due(wave, wave_offset, max_waves):
+		_spawn_boss()
+
+
+## A campaign stage ends with a boss; endless mode brings one every 10th wave.
+static func boss_due(wave_no: int, offset: int, last_wave: int) -> bool:
+	if last_wave > 0:
+		return wave_no == last_wave
+	return (wave_no + offset) % 10 == 0
 
 
 static func wave_size(n: int) -> int:
@@ -73,6 +86,7 @@ static func kind_chances(eff: int) -> Dictionary:
 	return {
 		K.ELITE: 0.0 if eff < 12 else minf(0.02 + 0.01 * (eff - 12), 0.12),
 		K.CHARGER: 0.0 if eff < 9 else minf(0.03 + 0.01 * (eff - 9), 0.16),
+		K.SPLITTER: 0.0 if eff < 6 else minf(0.04 + 0.01 * (eff - 6), 0.12),
 		K.SPITTER: 0.0 if eff < 5 else minf(0.05 + 0.01 * (eff - 5), 0.18),
 		K.BRUTE: 0.0 if eff < 2 else minf(0.06 + 0.035 * eff, 0.3),
 	}
@@ -82,7 +96,7 @@ static func kind_chances(eff: int) -> Dictionary:
 static func pick_kind(eff: int, roll: float) -> Enemy.Kind:
 	var chances := kind_chances(eff)
 	var acc := 0.0
-	for k in [Enemy.Kind.ELITE, Enemy.Kind.CHARGER, Enemy.Kind.SPITTER, Enemy.Kind.BRUTE]:
+	for k in [Enemy.Kind.ELITE, Enemy.Kind.CHARGER, Enemy.Kind.SPLITTER, Enemy.Kind.SPITTER, Enemy.Kind.BRUTE]:
 		acc += chances[k]
 		if roll < acc:
 			return k
@@ -104,16 +118,31 @@ static func speed_mult(eff: int) -> float:
 	return 1.0 + minf(0.02 * (eff - 1), 0.5)
 
 
+func _edge_point(side: int) -> Vector3:
+	var along := randf_range(-SPAWN_EDGE + 4, SPAWN_EDGE - 4)
+	match side:
+		0: return Vector3(along, 0, -SPAWN_EDGE)
+		1: return Vector3(SPAWN_EDGE, 0, along)
+		2: return Vector3(along, 0, SPAWN_EDGE)
+		_: return Vector3(-SPAWN_EDGE, 0, along)
+
+
+func _spawn_boss() -> void:
+	var eff := wave + wave_offset
+	var b := Boss.new()
+	b.setup(Enemy.Kind.BOSS, hp_mult(eff), speed_mult(eff), dmg_mult(eff))
+	b.title = boss_title
+	b.tint = boss_tint
+	b.player = player
+	b.gem_parent = gem_parent
+	enemy_parent.add_child(b)
+	b.global_position = _edge_point(_side)
+	boss_spawned.emit(b)
+
+
 func _spawn_cluster(n: int) -> void:
 	# Most clusters come from this wave's main side, the rest from anywhere.
-	var side := _side if randf() < 0.6 else randi() % 4
-	var along := randf_range(-SPAWN_EDGE + 4, SPAWN_EDGE - 4)
-	var base: Vector3
-	match side:
-		0: base = Vector3(along, 0, -SPAWN_EDGE)
-		1: base = Vector3(SPAWN_EDGE, 0, along)
-		2: base = Vector3(along, 0, SPAWN_EDGE)
-		_: base = Vector3(-SPAWN_EDGE, 0, along)
+	var base := _edge_point(_side if randf() < 0.6 else randi() % 4)
 	var eff := wave + wave_offset
 	for i in n:
 		var e := Enemy.new()

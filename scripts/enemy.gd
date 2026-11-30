@@ -4,7 +4,7 @@ extends CharacterBody3D
 ## behaviour. Spitter, charger and elite reuse the fast and brute models with a
 ## colour tint and a different size.
 
-enum Kind { FAST, BRUTE, SPITTER, CHARGER, ELITE }
+enum Kind { FAST, BRUTE, SPITTER, CHARGER, ELITE, SPLITTER, MINI, BOSS }
 
 const STATS := {
 	Kind.FAST: {"hp": 14.0, "speed": 4.6, "dps": 10.0, "xp": 1, "radius": 0.4, "height": 1.55,
@@ -20,6 +20,15 @@ const STATS := {
 	# Huge and slow; drops a lot of XP.
 	Kind.ELITE: {"hp": 240.0, "speed": 1.9, "dps": 40.0, "xp": 20, "radius": 1.0, "height": 3.4,
 		"model": "res://assets/models/brute.glb", "tint": Color(0.5, 0.6, 1.0), "color": Color(0.3, 0.3, 0.8)},
+	# Bursts into two minis when killed.
+	Kind.SPLITTER: {"hp": 28.0, "speed": 3.4, "dps": 12.0, "xp": 2, "radius": 0.5, "height": 1.9,
+		"model": "res://assets/models/fast.glb", "tint": Color(1.0, 0.45, 0.6), "color": Color(0.9, 0.3, 0.5)},
+	# Only ever spawned by a dying splitter; gives no XP.
+	Kind.MINI: {"hp": 8.0, "speed": 5.0, "dps": 6.0, "xp": 0, "radius": 0.3, "height": 1.0,
+		"model": "res://assets/models/fast.glb", "tint": Color(1.0, 0.55, 0.7), "color": Color(0.9, 0.4, 0.6)},
+	# See Boss; the tint is set per stage.
+	Kind.BOSS: {"hp": 800.0, "speed": 1.8, "dps": 45.0, "xp": 60, "radius": 1.6, "height": 5.5,
+		"model": "res://assets/models/brute.glb", "tint": Color.WHITE, "color": Color(0.4, 0.2, 0.5)},
 }
 
 const SPITTER_NEAR := 8.0
@@ -51,12 +60,17 @@ var contact_dps := 10.0
 var shot_damage := SHOT_DAMAGE
 var xp_value := 1
 var radius := 0.4
+## Multiplies the model colour; set after setup() to override the kind's tint.
+var tint := Color.WHITE
 var player: Player
 var gem_parent: Node
 var dying := false
 
 var _visual: CharacterVisual
 var _knock := Vector3.ZERO
+var _hp_mult := 1.0
+var _speed_mult := 1.0
+var _dmg_mult := 1.0
 var _stuck_t := 0.0
 var _ghost_t := 0.0
 var _ability_t := 0.0
@@ -75,6 +89,10 @@ func setup(k: Kind, hp_mult: float, speed_mult: float, dmg_mult: float) -> void:
 	shot_damage = SHOT_DAMAGE * dmg_mult
 	xp_value = s.xp
 	radius = s.radius
+	tint = s.tint
+	_hp_mult = hp_mult
+	_speed_mult = speed_mult
+	_dmg_mult = dmg_mult
 	_ability_t = randf_range(1.0, 3.0)
 
 
@@ -95,7 +113,7 @@ func _ready() -> void:
 	_visual.model_path = s.model
 	_visual.target_height = s.height
 	_visual.placeholder_color = s.color
-	_visual.tint = s.tint
+	_visual.tint = tint
 	add_child(_visual)
 
 
@@ -165,6 +183,17 @@ func _charger_velocity(dir: Vector3, dist: float, delta: float) -> Vector3:
 			return dir * speed
 
 
+## Creates another enemy at `pos` with this enemy's strength multipliers and
+## adds it next to this one (deferred, so it is safe to call mid-physics).
+func spawn_child(k: Kind, pos: Vector3) -> void:
+	var e := Enemy.new()
+	e.setup(k, _hp_mult, _speed_mult, _dmg_mult)
+	e.player = player
+	e.gem_parent = gem_parent
+	e.position = Vector3(pos.x, 0, pos.z)
+	get_parent().add_child.call_deferred(e)
+
+
 func _fire_shot(dir: Vector3) -> void:
 	var shot := EnemyShot.new()
 	shot.dir = dir
@@ -208,7 +237,7 @@ func _knock_force() -> float:
 			return 6.0
 		Kind.CHARGER:
 			return 0.0 if _charge == Charge.DASH else 1.5
-		Kind.ELITE:
+		Kind.ELITE, Kind.BOSS:
 			return 0.0
 		_:
 			return 1.5
@@ -216,14 +245,18 @@ func _knock_force() -> float:
 
 func _die() -> void:
 	dying = true
-	Audio.play("brute_die" if kind in [Kind.BRUTE, Kind.ELITE] else "enemy_die", -4.0, 0.1)
+	Audio.play("brute_die" if kind in [Kind.BRUTE, Kind.ELITE, Kind.BOSS] else "enemy_die", -4.0, 0.1)
 	remove_from_group(&"enemies")
 	collision_layer = 0
 	collision_mask = 0
-	var gem := Gem.new()
-	gem.value = xp_value
-	gem_parent.add_child(gem)
-	gem.global_position = Vector3(global_position.x, 0, global_position.z)
+	if kind == Kind.SPLITTER:
+		for side in [-1.0, 1.0]:
+			spawn_child(Kind.MINI, global_position + Vector3(side * 0.7, 0, 0))
+	if xp_value > 0:
+		var gem := Gem.new()
+		gem.value = xp_value
+		gem_parent.add_child(gem)
+		gem.global_position = Vector3(global_position.x, 0, global_position.z)
 	_visual.set_motion(0.0)
 	var tw := create_tween()
 	tw.tween_property(_visual, "scale", Vector3(1.2, 0.05, 1.2), 0.18).set_ease(Tween.EASE_IN)

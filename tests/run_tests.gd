@@ -14,7 +14,7 @@ func _ready() -> void:
 		"test_campaign_defaults", "test_campaign_complete", "test_campaign_corrupt_save",
 		"test_roll_never_empty", "test_cap_bonus", "test_wave_size",
 		"test_kind_unlocks", "test_pick_kind_order", "test_late_scaling",
-		"test_every_card_applies", "test_every_card_has_icon", "test_every_card_is_dealt", "test_crit_roll",
+		"test_boss_rules", "test_every_card_applies", "test_every_card_has_icon", "test_every_card_is_dealt", "test_crit_roll",
 	]:
 		Campaign.save_path = TEST_SAVE
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
@@ -96,6 +96,8 @@ func test_kind_unlocks() -> void:
 	check(WaveDirector.kind_chances(5)[K.SPITTER] > 0.0, "spitters from wave 5")
 	check(WaveDirector.kind_chances(8)[K.CHARGER] == 0.0, "no chargers before wave 9")
 	check(WaveDirector.kind_chances(9)[K.CHARGER] > 0.0, "chargers from wave 9")
+	check(WaveDirector.kind_chances(5)[K.SPLITTER] == 0.0, "no splitters before wave 6")
+	check(WaveDirector.kind_chances(6)[K.SPLITTER] > 0.0, "splitters from wave 6")
 	check(WaveDirector.kind_chances(11)[K.ELITE] == 0.0, "no elites before wave 12")
 	check(WaveDirector.kind_chances(12)[K.ELITE] > 0.0, "elites from wave 12")
 
@@ -162,3 +164,17 @@ func test_crit_roll() -> void:
 	check(is_equal_approx(p.shot_damage(0.05), p.damage * 2.0), "low roll crits for double damage")
 	check(is_equal_approx(p.shot_damage(0.5), p.damage), "high roll does not crit")
 	p.free()
+
+
+func test_boss_rules() -> void:
+	for i in Campaign.count():
+		var b: Dictionary = Campaign.stage(i).boss
+		check(b.name is String and b.name != "", "stage %d has a boss name" % (i + 1))
+		check(b.tint is Color, "stage %d has a boss tint" % (i + 1))
+		var last: int = Campaign.stage(i).waves
+		check(WaveDirector.boss_due(last, 0, last), "boss comes in the last wave of stage %d" % (i + 1))
+		check(not WaveDirector.boss_due(last - 1, 0, last), "no boss before the last wave of stage %d" % (i + 1))
+	check(not WaveDirector.boss_due(9, 0, 0), "endless: no boss on wave 9")
+	check(WaveDirector.boss_due(10, 0, 0), "endless: boss on wave 10")
+	check(not WaveDirector.boss_due(11, 0, 0), "endless: no boss on wave 11")
+	check(WaveDirector.boss_due(20, 0, 0), "endless: boss on wave 20")
