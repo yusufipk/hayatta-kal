@@ -31,7 +31,7 @@ var _spawn_t := 0.0
 var _interval := 1.0
 var _side := 0
 ## Enemy count, health and damage multiplier (Settings difficulty; Main sets it).
-var difficulty := 0.85
+var difficulty := 0.8
 ## Per-kind factors on spawn chances (Enemy.Kind -> float); set per stage.
 var kind_weights := {}
 var _boss: Enemy

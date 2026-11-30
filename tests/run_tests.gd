@@ -392,6 +392,10 @@ func test_floating_text_cap() -> void:
 
 
 func test_endless_ease() -> void:
+	var saved := Settings.difficulty
+	Settings.difficulty = 0
+	check(Main.best_key(0) != Main.best_key(1), "each difficulty has its own best-time key")
+	Settings.difficulty = saved
 	var dir := WaveDirector.new()
 	dir.wave = 1
 	dir.difficulty = 1.0

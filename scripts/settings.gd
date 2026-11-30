@@ -9,10 +9,10 @@ const BUSES := {"Music": "music", "SFX": "sfx"}
 ## Difficulty levels: enemy count, health and damage are multiplied by `mult`.
 ## "Zor" (index 2) is the default.
 const DIFFICULTIES := [
-	{"name": "Kolay", "mult": 0.55},
-	{"name": "Normal", "mult": 0.7},
-	{"name": "Zor", "mult": 0.85},
-	{"name": "Acımasız", "mult": 1.0},
+	{"name": "Kolay", "mult": 0.5},
+	{"name": "Normal", "mult": 0.65},
+	{"name": "Zor", "mult": 0.8},
+	{"name": "Acımasız", "mult": 0.95},
 ]
 const DEFAULT_DIFFICULTY := 2
 

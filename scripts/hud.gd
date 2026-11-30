@@ -197,7 +197,7 @@ static func fmt(t: float) -> String:
 
 func set_time(t: float, best: float) -> void:
 	_time.text = fmt(t)
-	_best.text = "" if max_waves > 0 else "En iyi  " + fmt(maxf(best, t))
+	_best.text = "" if max_waves > 0 else "En iyi (%s)  %s" % [Settings.difficulty_name(), fmt(maxf(best, t))]
 
 
 func set_health(hp: float, max_hp: float) -> void:
@@ -270,7 +270,7 @@ func hide_boss() -> void:
 
 func show_game_over(t: float, best: float, record: bool) -> void:
 	_over_time.text = "Hayatta kaldığın süre  " + fmt(t)
-	_over_best.text = "En iyi  " + fmt(best)
+	_over_best.text = "En iyi (%s)  %s" % [Settings.difficulty_name(), fmt(best)]
 	_over_record.text = "Yeni rekor!" if record else ""
 	if max_waves > 0:
 		_over_best.text = ""

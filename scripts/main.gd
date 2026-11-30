@@ -297,15 +297,23 @@ func _on_died() -> void:
 	hud.show_game_over(elapsed, best_time, record)
 
 
-static func load_best() -> float:
+## Endless best times are kept per difficulty ("best_time_<index>"). The old
+## single record counts for the default difficulty.
+static func best_key(difficulty: int) -> String:
+	return "best_time_%d" % difficulty
+
+
+static func load_best(difficulty := Settings.difficulty) -> float:
 	var cfg := ConfigFile.new()
 	if cfg.load(SAVE_PATH) != OK:
 		return 0.0
-	return float(cfg.get_value("score", "best_time", 0.0))
+	var legacy = cfg.get_value("score", "best_time", 0.0) if difficulty == Settings.DEFAULT_DIFFICULTY else 0.0
+	var v = cfg.get_value("score", best_key(difficulty), legacy)
+	return float(v) if v is int or v is float else 0.0
 
 
-static func save_best(t: float) -> void:
+static func save_best(t: float, difficulty := Settings.difficulty) -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(SAVE_PATH)
-	cfg.set_value("score", "best_time", t)
+	cfg.set_value("score", best_key(difficulty), t)
 	cfg.save(SAVE_PATH)
