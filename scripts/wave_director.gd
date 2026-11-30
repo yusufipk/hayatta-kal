@@ -43,7 +43,7 @@ func _next_wave() -> void:
 
 
 static func wave_size(n: int) -> int:
-	return 4 + n * 4 + int(n * n * 0.3)
+	return 4 + n * 4 + int(n * n * 0.22)
 
 
 func _physics_process(delta: float) -> void:
@@ -72,7 +72,7 @@ static func kind_chances(eff: int) -> Dictionary:
 	var K := Enemy.Kind
 	return {
 		K.ELITE: 0.0 if eff < 12 else minf(0.02 + 0.01 * (eff - 12), 0.12),
-		K.CHARGER: 0.0 if eff < 8 else minf(0.04 + 0.01 * (eff - 8), 0.16),
+		K.CHARGER: 0.0 if eff < 9 else minf(0.03 + 0.01 * (eff - 9), 0.16),
 		K.SPITTER: 0.0 if eff < 5 else minf(0.05 + 0.01 * (eff - 5), 0.18),
 		K.BRUTE: 0.0 if eff < 2 else minf(0.06 + 0.035 * eff, 0.3),
 	}
@@ -89,19 +89,19 @@ static func pick_kind(eff: int, roll: float) -> Enemy.Kind:
 	return Enemy.Kind.FAST
 
 
-## Past wave 10 health and damage grow exponentially so enemies keep up with a
-## hero who has taken every card.
+## Past wave 14 health and damage also grow exponentially so enemies keep up
+## with a hero who has taken every card. Waves 1-14 stay gentle.
 static func hp_mult(eff: int) -> float:
 	var w := float(eff - 1)
-	return (1.0 + 0.16 * w + 0.01 * w * w) * pow(1.10, maxf(0.0, eff - 10.0))
+	return (1.0 + 0.12 * w + 0.008 * w * w) * pow(1.07, maxf(0.0, eff - 14.0))
 
 
 static func dmg_mult(eff: int) -> float:
-	return (1.0 + 0.07 * (eff - 1)) * pow(1.04, maxf(0.0, eff - 10.0))
+	return (1.0 + 0.05 * (eff - 1)) * pow(1.03, maxf(0.0, eff - 14.0))
 
 
 static func speed_mult(eff: int) -> float:
-	return 1.0 + minf(0.025 * (eff - 1), 0.6)
+	return 1.0 + minf(0.02 * (eff - 1), 0.5)
 
 
 func _spawn_cluster(n: int) -> void:

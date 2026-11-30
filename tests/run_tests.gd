@@ -93,8 +93,8 @@ func test_kind_unlocks() -> void:
 	check(WaveDirector.kind_chances(1).values().all(func(v): return v == 0.0), "wave 1 has fast enemies only")
 	check(WaveDirector.kind_chances(4)[K.SPITTER] == 0.0, "no spitters before wave 5")
 	check(WaveDirector.kind_chances(5)[K.SPITTER] > 0.0, "spitters from wave 5")
-	check(WaveDirector.kind_chances(7)[K.CHARGER] == 0.0, "no chargers before wave 8")
-	check(WaveDirector.kind_chances(8)[K.CHARGER] > 0.0, "chargers from wave 8")
+	check(WaveDirector.kind_chances(8)[K.CHARGER] == 0.0, "no chargers before wave 9")
+	check(WaveDirector.kind_chances(9)[K.CHARGER] > 0.0, "chargers from wave 9")
 	check(WaveDirector.kind_chances(11)[K.ELITE] == 0.0, "no elites before wave 12")
 	check(WaveDirector.kind_chances(12)[K.ELITE] > 0.0, "elites from wave 12")
 
@@ -113,4 +113,6 @@ func test_late_scaling() -> void:
 		check(WaveDirector.hp_mult(eff) > WaveDirector.hp_mult(eff - 1), "hp grows each wave (%d)" % eff)
 		check(WaveDirector.dmg_mult(eff) >= WaveDirector.dmg_mult(eff - 1), "damage never shrinks (%d)" % eff)
 	check(WaveDirector.hp_mult(40) > 20.0 * WaveDirector.hp_mult(10), "late enemies far tougher than wave 10")
-	check(WaveDirector.hp_mult(10) < 8.0, "wave 10 stays fair")
+	check(WaveDirector.hp_mult(10) < 3.0, "wave 10 stays fair")
+	check(WaveDirector.hp_mult(14) < 5.0, "wave 14 stays fair")
+	check(WaveDirector.dmg_mult(10) < 1.5, "wave 10 damage stays fair")

@@ -17,8 +17,8 @@ Harita ekranı, 6 bölüm, hikaye metinleri, zafer/ölüm akışı, tükenmeyen 
 
 ### Aşama 1b: Geri bildirim turu (şimdi)
 - Bölüm renk temasını kaldır, kahraman taşımayı kaldır (yukarıdaki kararlar).
-- Düşman türleri (mevcut iki modelin renk/ölçek varyasyonu): **Tükürükçü** (menzilli), **Atılan** (hazırlanıp hızla dalar), **Elit** (iri, çok canlı). Etkin dalga sayısına göre devreye girerler: Tükürükçü 5, Atılan 8, Elit 12.
-- Geç oyun ölçeklemesi: 10. etkin dalgadan sonra düşman can ve hasarı katlanarak artar; sonsuz modda yükseltme sınırları başlangıç değerinde kalır.
+- Düşman türleri (mevcut iki modelin renk/ölçek varyasyonu): **Tükürükçü** (menzilli), **Atılan** (hazırlanıp hızla dalar), **Elit** (iri, çok canlı). Etkin dalga sayısına göre devreye girerler: Tükürükçü 5, Atılan 9, Elit 12.
+- Geç oyun ölçeklemesi: 14. etkin dalgadan sonra düşman can ve hasarı katlanarak artar (1-14 arası yumuşak tutuldu); sonsuz modda yükseltme sınırları başlangıç değerinde kalır.
 
 ### Aşama 2: Yeni yükseltmeler
 Delen ok, sekme, patlayan ok, dönen bıçaklar, zincir yıldırım, mıknatıs, can yenileme, can çalma, kritik vuruş, yavaşlatma. Kart nadirlikleri ve iki kartın maksimumundan doğan "evrim" kartları. Yeni ikonlar için görsel prompt'ları.
