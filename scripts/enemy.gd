@@ -27,14 +27,8 @@ const STATS := {
 	Kind.MINI: {"hp": 8.0, "speed": 5.0, "dps": 6.0, "xp": 0, "radius": 0.3, "height": 1.0,
 		"model": "res://assets/models/fast.glb", "tint": Color(1.0, 0.55, 0.7), "color": Color(0.9, 0.4, 0.6)},
 	# See Boss; the tint is set per stage.
-	Kind.BOSS: {"hp": 1400.0, "speed": 2.4, "dps": 45.0, "xp": 60, "radius": 1.6, "height": 5.5,
+	Kind.BOSS: {"hp": 1400.0, "speed": 3.0, "dps": 45.0, "xp": 60, "radius": 1.6, "height": 5.5,
 		"model": "res://assets/models/brute.glb", "tint": Color.WHITE, "color": Color(0.4, 0.2, 0.5)},
-}
-
-## Gold dropped on death (see Player.gold).
-const GOLD := {
-	Kind.FAST: 1, Kind.BRUTE: 3, Kind.SPITTER: 2, Kind.CHARGER: 3, Kind.ELITE: 10,
-	Kind.SPLITTER: 2, Kind.MINI: 0, Kind.BOSS: 40,
 }
 
 const SPITTER_NEAR := 5.5
@@ -252,8 +246,6 @@ func _knock_force() -> float:
 
 func _die() -> void:
 	dying = true
-	if is_instance_valid(player):
-		player.gold += GOLD[kind]
 	Audio.play("brute_die" if kind in [Kind.BRUTE, Kind.ELITE, Kind.BOSS] else "enemy_die", -4.0, 0.1)
 	remove_from_group(&"enemies")
 	Fx.burst(get_parent(), global_position + Vector3(0, 0.9, 0), (STATS[kind].color as Color).lightened(0.3),

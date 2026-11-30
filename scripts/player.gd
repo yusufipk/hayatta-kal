@@ -40,8 +40,6 @@ var xp_floor := 0
 ## Multiplies the XP every level costs; Main sets it per campaign stage.
 var xp_mult := 1.0
 var pending_levels := 0
-## Gold collected this run; Main banks it into the Shop when the run ends.
-var gold := 0
 var taken: Dictionary = {}
 var dead := false
 var projectile_parent: Node

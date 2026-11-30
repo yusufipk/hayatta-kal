@@ -26,7 +26,6 @@ var _win_sub: Label
 var max_waves := 0
 var stage_name := ""
 
-var _over_gold: Label
 var _win_gold: Label
 var _boss_box: Control
 var _boss_name: Label
@@ -145,8 +144,7 @@ func _build_game_over(root: Control) -> void:
 	_over_best = _label(28, Color(1, 0.85, 0.45))
 	_over_record = _label(32, Color(0.5, 1, 0.6))
 	_over_hint = _label(26, Color(0.85, 0.85, 0.85))
-	_over_gold = _label(28, Color(1, 0.85, 0.4))
-	for c in [_over_time, _over_best, _over_record, _over_gold, _over_hint]:
+	for c in [_over_time, _over_best, _over_record, _over_hint]:
 		box.add_child(c)
 
 
@@ -269,8 +267,7 @@ func hide_boss() -> void:
 	_boss_box.visible = false
 
 
-func show_game_over(t: float, best: float, record: bool, gold := 0) -> void:
-	_over_gold.text = "+%d XP" % gold if gold > 0 else ""
+func show_game_over(t: float, best: float, record: bool) -> void:
 	_over_time.text = "Hayatta kaldığın süre  " + fmt(t)
 	_over_best.text = "En iyi  " + fmt(best)
 	_over_record.text = "Yeni rekor!" if record else ""
@@ -284,8 +281,9 @@ func show_game_over(t: float, best: float, record: bool, gold := 0) -> void:
 	create_tween().tween_property(_over, "modulate:a", 1.0, 0.6)
 
 
-func show_victory(title: String, sub: String, gold := 0) -> void:
-	_win_gold.text = "+%d XP" % gold if gold > 0 else ""
+## `bonus` is a line under the title, e.g. the reward just earned.
+func show_victory(title: String, sub: String, bonus := "") -> void:
+	_win_gold.text = bonus
 	_win_title.text = title
 	_win_sub.text = sub
 	_win.visible = true

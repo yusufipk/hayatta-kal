@@ -28,26 +28,23 @@ func _ready() -> void:
 	m.dialogue.skip()
 	_check(not get_tree().paused and m.director.wave == 1, "waves start after the intro")
 
-	m.player.gold = 40
 	m._win()
 	_check(m.dialogue.is_open(), "first clear opens the outro")
 	_check(not m.hud._win.visible, "victory panel waits for the outro")
 	m.dialogue.skip()
 	_check(m.hud._win.visible, "victory panel shows after the outro")
-	_check(Shop.gold() == 40, "a win banks all gold (%d)" % Shop.gold())
+	_check(Shop.level("hp") == 1 and m.hud._win_gold.text.contains("Zırh"), "the first win grants and announces the boss reward")
 	_check(Campaign.is_completed(0), "stage 1 completed")
 	m = await _restart(m)
 	_check(not m.dialogue.is_open() and m.director.wave == 1, "a cleared stage starts without dialogue")
 
-	m.player.gold = 21
 	m._on_died()
-	_check(Shop.gold() == 50, "dying banks half the gold (%d)" % Shop.gold())
+	_check(Shop.level("hp") == 1, "dying changes no bonuses")
 	m = await _restart(m)
 
-	m.player.gold = 7
 	m._win()
 	_check(not m.dialogue.is_open() and m.hud._win.visible, "replaying a cleared stage skips the outro")
-	_check(Shop.gold() == 57, "replay win banks gold (%d)" % Shop.gold())
+	_check(Shop.level("hp") == 1 and m.hud._win_gold.text == "", "a replay win grants nothing again")
 
 	Campaign.selected = 3
 	m = await _restart(m)

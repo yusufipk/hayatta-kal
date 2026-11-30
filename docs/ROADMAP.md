@@ -42,3 +42,6 @@ Sonraya kalanlar: bölüme özel müzik tonu (müzik dosyası tek, dinleyerek ay
 - **Patlayan Ok:** her ek kart patlama hasarını artırır (%50, %65, %80, ...); patlama okla birlikte kritik vurur.
 - **Dönen Bıçaklar:** her bıçağın düşman başına kendi vuruş sayacı var; kahramana yapışan düşmanlar iç halka ile vurulur (bıçak sayısı kadar vuruş); bıçaklar da kritik vurur.
 - Sonraya kalanlar: bölüme özel düşman karışımı, bölüm sonu özeti, yeni kartlar (sekme, yavaşlatma, can çalma).
+
+### Değişiklik: dükkan kalktı
+Dükkan ve altın kaldırıldı. Kalıcı bonuslar (can, hasar, hız, toplama alanı) artık bölüm bossu ilk kez yenilince sırayla verilir. Bosslar ayrıca yürürken kırmızı toplar atar.

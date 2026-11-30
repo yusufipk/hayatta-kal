@@ -2,13 +2,11 @@ class_name Main
 extends Node3D
 ## Runs one stage of the campaign (Campaign.selected) or endless mode. A stage
 ## starts the hero at its fixed start level; endless mode starts at level 1.
-## Only stage progress, gold and shop levels are saved.
+## Only stage progress is saved (boss bonuses derive from it).
 
 const SAVE_PATH := "user://save.cfg"
 const CAM_OFFSET := Vector3(0, 11.0, 7.0)
 const MAP := "res://scenes/map.tscn"
-## Gold for killing a boss, on top of what the boss itself drops.
-const BOSS_BONUS_GOLD := 50
 @onready var player: Player = $Player
 @onready var hud: Hud = $HUD
 @onready var director: WaveDirector = $WaveDirector
@@ -225,12 +223,11 @@ func _on_boss_spawned(boss: Boss) -> void:
 	boss.slammed.connect(func() -> void: shake(0.3))
 
 
-## Killing a boss pays extra gold. In endless mode it also heals the hero fully
+## In endless mode killing a boss heals the hero fully
 ## and offers a bonus card (a stage's boss ends the stage, so a card is moot).
 func _on_boss_defeated() -> void:
 	if game_over:
 		return
-	player.gold += BOSS_BONUS_GOLD
 	if not _endless:
 		hud.show_message("BOSS YENİLDİ!")
 		return
@@ -258,9 +255,6 @@ func _win() -> void:
 	game_over = true
 	var first_clear := not Campaign.is_completed(_stage_index)
 	Campaign.complete(_stage_index)
-	var banked := player.gold
-	if not _autopilot:
-		Shop.add_gold(banked)
 	Audio.play("level_up", -2.0, 0.0)
 	var last := _stage_index == Campaign.count() - 1
 	if _autopilot:
@@ -268,16 +262,18 @@ func _win() -> void:
 		get_tree().create_timer(1.0).timeout.connect(_to_map)
 		return
 	get_tree().paused = true
-	dialogue.finished.connect(_show_victory.bind(last, banked), CONNECT_ONE_SHOT)
+	dialogue.finished.connect(_show_victory.bind(last, first_clear), CONNECT_ONE_SHOT)
 	dialogue.play(Story.outro(_stage_index) if first_clear else [])
 
 
-func _show_victory(last: bool, banked: int) -> void:
+func _show_victory(last: bool, first_clear: bool) -> void:
+	var r := Shop.reward_for(_stage_index)
+	var bonus := "Boss ödülü: %s (%s)" % [r.title, r.desc] if first_clear else ""
 	if last:
-		hud.show_victory("LANET KIRILDI!", "Kara Kale düştü. Köyler artık güvende.", banked)
+		hud.show_victory("LANET KIRILDI!", "Kara Kale düştü. Köyler artık güvende.", bonus)
 	else:
 		hud.show_victory("BÖLÜM TAMAMLANDI", "%s temizlendi. Yeni yol açıldı: %s" % [
-			Campaign.stage(_stage_index).name, Campaign.stage(_stage_index + 1).name], banked)
+			Campaign.stage(_stage_index).name, Campaign.stage(_stage_index + 1).name], bonus)
 
 
 func _on_died() -> void:
@@ -293,10 +289,8 @@ func _on_died() -> void:
 	if record:
 		best_time = elapsed
 		save_best(best_time)
-	var banked := player.gold / 2
-	Shop.add_gold(banked)
 	get_tree().paused = true
-	hud.show_game_over(elapsed, best_time, record, banked)
+	hud.show_game_over(elapsed, best_time, record)
 
 
 static func load_best() -> float:

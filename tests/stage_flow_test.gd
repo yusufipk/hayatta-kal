@@ -30,7 +30,7 @@ func _process(_delta: float) -> void:
 	if _main._won:
 		_check(Campaign.unlocked() == 2, "stage 2 unlocked")
 		_check(Campaign.is_completed(0), "stage 1 completed")
-		_check(_main.player.gold > 0, "the run collected gold (%d)" % _main.player.gold)
+		_check(Shop.level("hp") == 1, "the stage 1 boss granted armour")
 		_finish()
 	elif _main.elapsed > 180.0:
 		_check(false, "stage 1 not cleared within 180 s (wave %d)" % _main.director.wave)
