@@ -39,7 +39,7 @@ func start() -> void:
 func _next_wave() -> void:
 	wave += 1
 	_wave_t = 0.0
-	_to_spawn += wave_size(_eff())
+	_to_spawn += roundi(wave_size(_eff()) * DIFFICULTY)
 	_interval = 13.0 / float(_to_spawn)
 	_spawn_t = 0.0
 	_side = randi() % 4
@@ -57,6 +57,9 @@ static func boss_due(wave_no: int, offset: int, last_wave: int) -> bool:
 
 ## Endless mode eases off after this wave: difficulty then grows at only
 ## ENDLESS_EASE of the wave rate, so waves 11+ stay manageable longer.
+## Global difficulty knob: enemy count, health and damage in every wave and
+## mode are multiplied by this (0.9 = 10% easier).
+const DIFFICULTY := 0.9
 const ENDLESS_EASE_FROM := 10
 const ENDLESS_EASE := 0.75
 
@@ -148,7 +151,7 @@ func _edge_point(side: int) -> Vector3:
 func _spawn_boss() -> void:
 	var eff := _eff()
 	var b := Boss.new()
-	b.setup(Enemy.Kind.BOSS, hp_mult(eff), speed_mult(eff), dmg_mult(eff))
+	b.setup(Enemy.Kind.BOSS, hp_mult(eff) * DIFFICULTY, speed_mult(eff), dmg_mult(eff) * DIFFICULTY)
 	b.title = boss_title
 	b.tint = boss_tint
 	b.player = player
@@ -164,7 +167,7 @@ func _spawn_cluster(n: int) -> void:
 	var eff := _eff()
 	for i in n:
 		var e := Enemy.new()
-		e.setup(pick_kind(eff, randf()), hp_mult(eff), speed_mult(eff), dmg_mult(eff))
+		e.setup(pick_kind(eff, randf()), hp_mult(eff) * DIFFICULTY, speed_mult(eff), dmg_mult(eff) * DIFFICULTY)
 		e.player = player
 		e.gem_parent = gem_parent
 		enemy_parent.add_child(e)
