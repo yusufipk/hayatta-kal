@@ -15,13 +15,14 @@ Hedef: Tek arenalı sonsuz moddan, fantastik bir harita üzerinde bölüm bölü
 ### Aşama 1: Kampanya iskeleti (tamamlandı)
 Harita ekranı, 6 bölüm, hikaye metinleri, zafer/ölüm akışı, tükenmeyen yedek kartlar.
 
-### Aşama 1b: Geri bildirim turu (şimdi)
+### Aşama 1b: Geri bildirim turu (tamamlandı)
 - Bölüm renk temasını kaldır, kahraman taşımayı kaldır (yukarıdaki kararlar).
 - Düşman türleri (mevcut iki modelin renk/ölçek varyasyonu): **Tükürükçü** (menzilli), **Atılan** (hazırlanıp hızla dalar), **Elit** (iri, çok canlı). Etkin dalga sayısına göre devreye girerler: Tükürükçü 5, Atılan 9, Elit 12.
 - Geç oyun ölçeklemesi: 14. etkin dalgadan sonra düşman can ve hasarı katlanarak artar (1-14 arası yumuşak tutuldu); sonsuz modda yükseltme sınırları başlangıç değerinde kalır.
 
-### Aşama 2: Yeni yükseltmeler
-Delen ok, sekme, patlayan ok, dönen bıçaklar, zincir yıldırım, mıknatıs, can yenileme, can çalma, kritik vuruş, yavaşlatma. Kart nadirlikleri ve iki kartın maksimumundan doğan "evrim" kartları. Yeni ikonlar için görsel prompt'ları.
+### Aşama 2: Yeni yükseltmeler (şimdi)
+Altı yeni kart, hepsi kodla (yeni 3B asset yok): **Delen Ok** (oklar +1 düşmanı deler), **Keskin Göz** (kritik şansı, 2 kat hasar), **Şifalı Ruh** (saniyede can yenileme), **Mıknatıs** (toplama alanı), **Dönen Bıçaklar** (etrafında dönen bıçaklar), **Patlayan Ok** (çarpınca alan hasarı). Kart ikonları `assets/icons/<kart id>.png`; ikonlar gelene kadar geçici ikonlar kullanılır, kullanıcı aynı dosya adlarıyla kendi çizimlerini koyar (prompt'lar `docs/ICON_PROMPTS.md`).
+Sonraya kalanlar: sekme, zincir yıldırım, yavaşlatma, can çalma, kart nadirlikleri ve iki kartın maksimumundan doğan "evrim" kartları.
 
 ### Aşama 3: Boss ve düşman cilası
 Her bölümün son dalgasında boss (uyarılı alan saldırıları), bölünen düşman, düşman çeşitliliğinin bölümlere göre ayarlanması.

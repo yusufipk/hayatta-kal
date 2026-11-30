@@ -18,6 +18,13 @@ var damage := 10.0
 var shots := 1
 var attack_range := 14.0
 var pickup_radius := 4.5
+## Extra enemies an arrow passes through.
+var pierce := 0
+var crit_chance := 0.0
+## Health per second.
+var regen := 0.0
+## Arrow explosion radius (0 = no explosions).
+var blast := 0.0
 var xp := 0
 var level := 1
 var xp_need := 5
@@ -28,6 +35,8 @@ var projectile_parent: Node
 var autopilot := false
 
 var _fire_cd := 0.0
+var _regen_acc := 0.0
+var _orbit: BladeOrbit
 var _hurt_flash_cd := 0.0
 var _visual: CharacterVisual
 var _aim_dir := Vector3.BACK
@@ -84,6 +93,12 @@ func _physics_process(delta: float) -> void:
 		if Vector2(d.x, d.z).length() < pickup_radius:
 			gem.attract(self)
 	_hurt_flash_cd -= delta
+	if regen > 0.0 and hp < max_hp:
+		_regen_acc += regen * delta
+		if _regen_acc >= 1.0:
+			_regen_acc -= 1.0
+			hp = minf(hp + 1.0, max_hp)
+			health_changed.emit(hp, max_hp)
 
 
 func _nearest_enemy() -> Enemy:
@@ -104,9 +119,17 @@ func _shoot(dir: Vector3) -> void:
 		var offset := (i - (shots - 1) / 2.0) * spread
 		var p := Projectile.new()
 		p.dir = dir.rotated(Vector3.UP, offset)
-		p.damage = damage
+		p.damage = shot_damage(randf())
+		p.pierce = pierce
+		p.blast = blast
+		p.blast_damage = damage * 0.5
 		projectile_parent.add_child(p)
 		p.global_position = global_position + Vector3(0, 1.1, 0) + p.dir * 0.5
+
+
+## Damage of one arrow; `roll` in [0, 1) decides whether it is a critical hit.
+func shot_damage(roll: float) -> float:
+	return damage * (2.0 if roll < crit_chance else 1.0)
 
 
 func take_damage(amount: float) -> void:
@@ -159,4 +182,20 @@ func apply_upgrade(id: String) -> void:
 		"vigor":
 			max_hp += 10.0
 			hp += 10.0
+		"pierce":
+			pierce += 1
+		"crit":
+			crit_chance = minf(crit_chance + 0.10, 0.5)
+		"regen":
+			regen += 1.0
+		"magnet":
+			pickup_radius *= 1.3
+		"orbit":
+			if not _orbit:
+				_orbit = BladeOrbit.new()
+				_orbit.player = self
+				add_child(_orbit)
+			_orbit.blades += 1
+		"explosive":
+			blast = 1.5 if blast == 0.0 else blast + 0.5
 	health_changed.emit(hp, max_hp)

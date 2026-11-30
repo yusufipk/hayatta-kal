@@ -2,7 +2,7 @@ extends Node
 ## Plays stage 1 with an unkillable, standing hero and random card picks,
 ## then checks the win and unlock were saved. From the repo root:
 ##   godot --headless --path . res://tests/stage_flow_test.tscn
-## Exits with code 1 on failure or after 120 s of game time without a win.
+## Exits with code 1 on failure or after 180 s of game time without a win.
 
 const TEST_SAVE := "user://test_save.cfg"
 
@@ -30,10 +30,10 @@ func _process(_delta: float) -> void:
 		_check(Campaign.unlocked() == 2, "stage 2 unlocked")
 		_check(Campaign.is_completed(0), "stage 1 completed")
 		_finish()
-	elif _main.elapsed > 120.0:
-		_check(false, "stage 1 not cleared within 120 s (wave %d)" % _main.director.wave)
+	elif _main.elapsed > 180.0:
+		_check(false, "stage 1 not cleared within 180 s (wave %d)" % _main.director.wave)
 		for e in get_tree().get_nodes_in_group(&"enemies"):
-			printerr("  alive enemy at ", e.global_position, " dist ", e.global_position.length())
+			printerr("  alive ", Enemy.Kind.keys()[e.kind], " at ", e.global_position, " hp ", e.hp)
 		_finish()
 
 

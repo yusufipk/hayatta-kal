@@ -14,6 +14,7 @@ func _ready() -> void:
 		"test_campaign_defaults", "test_campaign_complete", "test_campaign_corrupt_save",
 		"test_roll_never_empty", "test_cap_bonus", "test_wave_size",
 		"test_kind_unlocks", "test_pick_kind_order", "test_late_scaling",
+		"test_every_card_applies", "test_every_card_has_icon", "test_every_card_is_dealt", "test_crit_roll",
 	]:
 		Campaign.save_path = TEST_SAVE
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
@@ -116,3 +117,48 @@ func test_late_scaling() -> void:
 	check(WaveDirector.hp_mult(10) < 3.0, "wave 10 stays fair")
 	check(WaveDirector.hp_mult(14) < 5.0, "wave 14 stays fair")
 	check(WaveDirector.dmg_mult(10) < 1.5, "wave 10 damage stays fair")
+
+
+func test_every_card_applies() -> void:
+	for u in Upgrades.POOL:
+		var p := Player.new()
+		p.apply_upgrade(u.id)
+		check(p.taken.get(u.id, 0) == 1, "card %s counted" % u.id)
+		p.free()
+	var p := Player.new()
+	for i in 8:
+		p.apply_upgrade("crit")
+	check(is_equal_approx(p.crit_chance, 0.5), "crit chance is capped at 50%")
+	p.apply_upgrade("pierce")
+	p.apply_upgrade("regen")
+	p.apply_upgrade("explosive")
+	p.apply_upgrade("explosive")
+	var radius := p.pickup_radius
+	p.apply_upgrade("magnet")
+	check(p.pierce == 1 and is_equal_approx(p.regen, 1.0), "pierce and regen applied")
+	check(is_equal_approx(p.blast, 2.0), "second explosive card widens the blast")
+	check(p.pickup_radius > radius, "magnet widens the pickup radius")
+	p.free()
+
+
+func test_every_card_has_icon() -> void:
+	for u in Upgrades.POOL + Upgrades.FALLBACK:
+		check(ResourceLoader.exists(u.icon), "icon exists for card %s" % u.id)
+
+
+func test_every_card_is_dealt() -> void:
+	var seen := {}
+	for i in 400:
+		for c in Upgrades.roll(3, {}):
+			seen[c.id] = true
+	for u in Upgrades.POOL:
+		check(seen.has(u.id), "card %s can be dealt" % u.id)
+
+
+func test_crit_roll() -> void:
+	var p := Player.new()
+	check(is_equal_approx(p.shot_damage(0.0), p.damage), "no crit chance means normal damage")
+	p.apply_upgrade("crit")
+	check(is_equal_approx(p.shot_damage(0.05), p.damage * 2.0), "low roll crits for double damage")
+	check(is_equal_approx(p.shot_damage(0.5), p.damage), "high roll does not crit")
+	p.free()
