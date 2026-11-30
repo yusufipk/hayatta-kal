@@ -384,6 +384,10 @@ func test_floating_text_cap() -> void:
 
 
 func test_endless_ease() -> void:
+	var dir := WaveDirector.new()
+	dir.wave = 1
+	check(is_equal_approx(dir.enemy_power().x, WaveDirector.DIFFICULTY), "enemy power at wave 1 is the difficulty knob")
+	dir.free()
 	check(WaveDirector.endless_xp_mult(8) == 1.0, "endless XP cost is flat up to wave 8")
 	check(is_equal_approx(WaveDirector.endless_xp_mult(14), 2.5), "wave 14 levels cost 2.5x")
 	check(WaveDirector.endless_xp_mult(30) > WaveDirector.endless_xp_mult(20), "endless XP cost keeps growing")

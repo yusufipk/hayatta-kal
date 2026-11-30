@@ -70,7 +70,7 @@ static func endless_xp_mult(wave_no: int) -> float:
 
 
 ## The wave right after a boss is this much bigger, since the field is empty.
-const AFTER_BOSS_CROWD := 1.8
+const AFTER_BOSS_CROWD := 1.5
 const ENDLESS_EASE_FROM := 10
 const ENDLESS_EASE := 0.75
 
@@ -159,6 +159,13 @@ func _edge_point(side: int) -> Vector3:
 		1: return Vector3(SPAWN_EDGE, 0, along)
 		2: return Vector3(along, 0, SPAWN_EDGE)
 		_: return Vector3(-SPAWN_EDGE, 0, along)
+
+
+## Health and damage multipliers enemies currently spawn with (what the HUD
+## shows as enemy power).
+func enemy_power() -> Vector2:
+	var eff := _eff()
+	return Vector2(hp_mult(eff) * DIFFICULTY, dmg_mult(eff) * DIFFICULTY)
 
 
 func _boss_alive() -> bool:

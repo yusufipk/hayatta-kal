@@ -75,6 +75,9 @@ func _ready() -> void:
 	director.enemy_parent = $Enemies
 	director.gem_parent = $Gems
 	director.wave_started.connect(hud.set_wave)
+	director.wave_started.connect(func(_n: int) -> void:
+		var pw := director.enemy_power()
+		hud.set_enemy_power(pw.x, pw.y))
 	director.wave_started.connect(func(_n: int) -> void: Audio.play("wave", -4.0, 0.0))
 	director.stage_cleared.connect(_on_stage_cleared)
 	if _endless:

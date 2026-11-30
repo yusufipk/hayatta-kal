@@ -4,6 +4,7 @@ extends CanvasLayer
 var _time: Label
 var _best: Label
 var _wave: Label
+var _power: Label
 var _wave_n := 1
 var _lvl := 1
 var _hp_bar: ProgressBar
@@ -75,6 +76,8 @@ func _ready() -> void:
 	_xp_bar = _bar(Color(0.25, 0.85, 1.0))
 	_xp_bar.custom_minimum_size = Vector2(320, 20)
 	tl.add_child(_xp_bar)
+	_power = _label(18, Color(1, 0.6, 0.55))
+	tl.add_child(_power)
 	_xp_text = _label(14, Color.WHITE)
 	_xp_text.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_xp_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -224,6 +227,12 @@ func set_wave(n: int) -> void:
 	if max_waves > 0 and n == max_waves:
 		w = "Son dalga!"
 	_flash_banner(stage_name + "\n" + w if n == 1 and stage_name != "" else w)
+
+
+## Shows what the enemies currently spawn with, as multipliers of their base
+## health and damage.
+func set_enemy_power(hp: float, dmg: float) -> void:
+	_power.text = "Düşman gücü   can ×%.1f   hasar ×%.1f" % [hp, dmg]
 
 
 func _refresh_wave_label() -> void:
