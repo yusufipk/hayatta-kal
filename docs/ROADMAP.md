@@ -6,7 +6,7 @@ Hedef: Tek arenalı sonsuz moddan, fantastik bir harita üzerinde bölüm bölü
 
 - Bölüm hedefi **dalga sayısı**: bölümün son dalgası temizlenince bölüm biter.
 - Tema **fantastik**. Kahraman: arbaletli bir avcı. Düşman: Kara Kale'den yayılan bir lanet.
-- **Her bölüm sıfırdan başlar.** Kahraman bir bölümde kazandığı seviye ve kartları bir sonraki bölüme (ya da aynı bölümü tekrar oynarken) taşımaz. Kampanyada kalıcı olan tek şey hangi bölümlerin açık/tamamlanmış olduğu.
+- **Her bölüm sabit bir başlangıç seviyesiyle başlar** (1, 6, 9, 12, 15, 18). Kahraman bu seviyeye karşılık gelen ücretsiz kartlarla (sabit bir sırayla verilir) doğar; bir bölümde kazanılan seviye ve kartlar bir sonrakine taşınmaz. Aynı bölümü tekrar denemek her zaman aynı başlangıcı verir. Kampanyada kalıcı olanlar: açık/tamamlanmış bölümler, altın ve dükkan seviyeleri. (İlk sürümde her bölüm 1. seviyeden başlıyordu; fazla zor çıktı.)
 - **Bölümlerin görünümü aynı**: arena rengi, sis, ışık bölüme göre değişmez. Çeşitlilik düşmanlardan ve zorluktan gelir.
 - Sonsuz mod haritada ayrı bir seçenek olarak kalır. Geç aşamalarında kahraman gücünü yakalayacak şekilde düşmanlar katlanarak güçlenir ve yeni düşman türleri gelir.
 
@@ -29,7 +29,7 @@ Her bölümün son dalgasında boss (yerdeki uyarı dairesiyle yumruk, yardımc�
 Sonraya kalan: bölümlere özel düşman karışımı.
 
 ### Aşama 4: Hikaye ve dükkan (tamamlandı)
-Her bölümün ilk girişinde kısa bir diyalog (Yaşlı Kâhin, Avcı, Lanet), ilk temizlemede çıkış diyaloğu, son bölümde final sahnesi. Düşmanlar altın bırakır: zaferde hepsi, ölümde yarısı kasaya girer. Haritadaki dükkandan dört kalıcı küçük bonus alınır (can, hasar, hız, toplama alanı); seviye, XP ve kartlar yine her bölümde sıfırdan başlar.
+Her bölümün ilk girişinde kısa bir diyalog (Yaşlı Kâhin, Avcı, Lanet), ilk temizlemede çıkış diyaloğu, son bölümde final sahnesi. Düşmanlar altın bırakır: zaferde hepsi, ölümde yarısı kasaya girer. Haritadaki dükkandan dört kalıcı küçük bonus alınır (can, hasar, hız, toplama alanı); seviye ve kartlar bölümün başlangıç seviyesinden gelir, dükkan bonusları üstüne biner.
 Sonraya kalanlar: bölüm sonu özeti, daha fazla dükkan ürünü, sonsuz mod için ayrı rekor tablosu.
 
 ### Aşama 5: Cilalama

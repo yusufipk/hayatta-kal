@@ -152,6 +152,26 @@ func take_damage(amount: float) -> void:
 		died.emit()
 
 
+## XP needed to leave level `lvl`.
+static func xp_for(lvl: int) -> int:
+	return int(3 + lvl * 2.5 + pow(lvl, 1.3))
+
+
+## Starts the run as if the hero had already reached `lvl`: hands out the free
+## cards Upgrades.starter_picks chooses and sets level and XP.
+func start_at_level(lvl: int) -> void:
+	if lvl <= 1:
+		return
+	for id in Upgrades.starter_picks(lvl - 1):
+		apply_upgrade(id)
+	level = lvl
+	xp = 0
+	xp_need = xp_for(lvl)
+	hp = max_hp
+	health_changed.emit(hp, max_hp)
+	xp_changed.emit(xp, xp_need, level)
+
+
 func add_xp(amount: int) -> void:
 	if dead:
 		return
@@ -159,7 +179,7 @@ func add_xp(amount: int) -> void:
 	while xp >= xp_need:
 		xp -= xp_need
 		level += 1
-		xp_need = int(3 + level * 2.5 + pow(level, 1.3))
+		xp_need = xp_for(level)
 		pending_levels += 1
 	xp_changed.emit(xp, xp_need, level)
 	if pending_levels > 0:

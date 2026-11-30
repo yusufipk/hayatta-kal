@@ -49,6 +49,16 @@ func _ready() -> void:
 	_check(not m.dialogue.is_open() and m.hud._win.visible, "replaying a cleared stage skips the outro")
 	_check(Shop.gold() == 57, "replay win banks gold (%d)" % Shop.gold())
 
+	Campaign.selected = 3
+	m = await _restart(m)
+	var want: int = Campaign.stage(3).start_level
+	_check(m.player.level == want, "stage 4 starts the hero at level %d (%d)" % [want, m.player.level])
+	_check(m.player.hp == m.player.max_hp and m.player.max_hp > 100.0, "the stage 4 hero starts healthy and tougher")
+	_check(m.hud._level.text == "Seviye %d" % want, "the HUD shows the start level (%s)" % m.hud._level.text)
+	Campaign.selected = Campaign.ENDLESS
+	m = await _restart(m)
+	_check(m.player.level == 1 and m.player.taken.is_empty(), "endless mode still starts at level 1")
+
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
 	print("story flow: %s" % ("FAILED" if _failed else "ok"))
 	get_tree().quit(1 if _failed else 0)

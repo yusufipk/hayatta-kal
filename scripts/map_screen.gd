@@ -170,7 +170,7 @@ func _build_shop() -> void:
 	_shop_rows = VBoxContainer.new()
 	_shop_rows.add_theme_constant_override("separation", 12)
 	box.add_child(_shop_rows)
-	var note := _label("Kalıcı küçük bonuslar. Seviye, XP ve kartlar yine her bölümde sıfırdan başlar.", 18, INK.darkened(0.3))
+	var note := _label("Kalıcı küçük bonuslar. Kahraman her bölüme o bölümün başlangıç seviyesiyle başlar.", 18, INK.darkened(0.3))
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(note)
 	var close := _button("Kapat  (Esc)", 24)
@@ -213,7 +213,7 @@ func _refresh() -> void:
 	var s := Campaign.stage(_sel)
 	_name.text = "%d. %s" % [_sel + 1, s.name]
 	var done := "   ✓ tamamlandı" if Campaign.is_completed(_sel) else ""
-	_info.text = "%d dalga%s" % [s.waves, done]
+	_info.text = "%d dalga   ·   başlangıç seviyesi %d%s" % [s.waves, s.start_level, done]
 	_story.text = s.story
 
 

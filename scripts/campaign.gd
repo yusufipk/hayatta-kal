@@ -3,48 +3,49 @@ extends RefCounted
 ## Stage list and campaign progress. The chosen stage survives scene changes
 ## in the static `selected` (-1 = endless mode). Progress lives in the save
 ## file next to the endless best time. The hero is never saved: every run of a
-## stage starts from level 1.
+## stage starts at that stage's `start_level` with a fixed set of free cards.
 
 const ENDLESS := -1
 
 ## `waves`: waves to clear. `wave_offset`: added to the wave number for enemy
-## count, strength and which enemy kinds appear. `boss`: the stage's final-wave
+## count, strength and which enemy kinds appear. `start_level`: the level the
+## hero starts the stage at (Player.start_at_level). `boss`: the stage's final-wave
 ## boss (name shown on the HUD, tint over the brute model).
 const STAGES := [
 	{
 		"name": "Taş Meydan",
 		"story": "Kara Kale'nin laneti sınırdaki köylere ulaştı. Köyün taş meydanı ilk savunma hattı. Arbaletini al, avcı: meydanı tutarsan yol açılır.",
-		"waves": 5, "wave_offset": 0,
+		"waves": 5, "wave_offset": 0, "start_level": 1,
 		"boss": {"name": "Taş Muhafız", "tint": Color(0.75, 0.75, 0.8)},
 	},
 	{
 		"name": "Sisli Orman",
 		"story": "Meydanı kurtardın ama akıncılar ormana çekildi. Sis ağaçların arasında kalınlaşıyor; içinde iri gölgeler kıpırdıyor.",
-		"waves": 6, "wave_offset": 2,
+		"waves": 6, "wave_offset": 2, "start_level": 6,
 		"boss": {"name": "Orman Ruhu", "tint": Color(0.5, 1.0, 0.55)},
 	},
 	{
 		"name": "Kızıl Vadi",
 		"story": "Ormanın ötesinde toprak kızıla dönüyor. Burası lanetin ilk düştüğü yer; düşmanlar daha kalabalık, daha öfkeli.",
-		"waves": 7, "wave_offset": 4,
+		"waves": 7, "wave_offset": 4, "start_level": 9,
 		"boss": {"name": "Kızıl Dev", "tint": Color(1.0, 0.45, 0.35)},
 	},
 	{
 		"name": "Buzul Geçidi",
 		"story": "Kale'ye giden tek yol dağların arasından geçiyor. Soğuk nefesini kesiyor, ama geri dönüş yok.",
-		"waves": 8, "wave_offset": 6,
+		"waves": 8, "wave_offset": 6, "start_level": 12,
 		"boss": {"name": "Buzul Devi", "tint": Color(0.6, 0.85, 1.3)},
 	},
 	{
 		"name": "Gölge Bataklığı",
 		"story": "Kale'nin eteklerindeki bataklık lanetin beslendiği yer. Işık burada zayıf, düşmanlar ise hiç olmadığı kadar güçlü.",
-		"waves": 9, "wave_offset": 8,
+		"waves": 9, "wave_offset": 8, "start_level": 15,
 		"boss": {"name": "Gölge Efendisi", "tint": Color(0.7, 0.5, 1.0)},
 	},
 	{
 		"name": "Kara Kale",
 		"story": "Lanetin kaynağı karşında. Kale avlusu son savaş alanın. Burada düşersen köyleri kimse koruyamaz.",
-		"waves": 10, "wave_offset": 10,
+		"waves": 10, "wave_offset": 10, "start_level": 18,
 		"boss": {"name": "Kara Kale Lordu", "tint": Color(0.5, 0.35, 0.55)},
 	},
 ]

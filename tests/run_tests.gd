@@ -14,7 +14,7 @@ func _ready() -> void:
 		"test_campaign_defaults", "test_campaign_complete", "test_campaign_corrupt_save",
 		"test_roll_never_empty", "test_cap_bonus", "test_wave_size",
 		"test_kind_unlocks", "test_pick_kind_order", "test_late_scaling",
-		"test_boss_rules", "test_shop", "test_story_data", "test_dialogue", "test_every_card_applies", "test_every_card_has_icon", "test_every_card_is_dealt", "test_crit_roll",
+		"test_boss_rules", "test_start_levels", "test_shop", "test_story_data", "test_dialogue", "test_every_card_applies", "test_every_card_has_icon", "test_every_card_is_dealt", "test_crit_roll",
 	]:
 		Campaign.save_path = TEST_SAVE
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
@@ -250,3 +250,36 @@ func test_dialogue() -> void:
 	d.skip()
 	check(not d.is_open() and done[0] == 3, "skip closes and finishes")
 	d.free()
+
+
+func test_start_levels() -> void:
+	check(Campaign.stage(0).start_level == 1, "stage 1 starts at level 1")
+	for i in range(1, Campaign.count()):
+		check(Campaign.stage(i).start_level > Campaign.stage(i - 1).start_level, "stage %d starts higher than stage %d" % [i + 1, i])
+	for n in [0, 1, 5, 17, 40, 60]:
+		var picks := Upgrades.starter_picks(n)
+		check(picks.size() == n, "starter build has %d cards (%d)" % [n, picks.size()])
+		var counts := {}
+		for id in picks:
+			counts[id] = counts.get(id, 0) + 1
+		for u in Upgrades.POOL:
+			check(counts.get(u.id, 0) <= Upgrades.cap(u, 0), "starter build respects the cap of %s" % u.id)
+	check(Upgrades.starter_picks(12) == Upgrades.starter_picks(12), "starter build is the same every time")
+	check(Upgrades.starter_picks(5) == Upgrades.starter_picks(12).slice(0, 5), "a longer starter build extends a shorter one")
+
+	var fresh := Player.new()
+	var hero := Player.new()
+	hero.start_at_level(10)
+	var total := 0
+	for id in hero.taken:
+		total += hero.taken[id]
+	check(hero.level == 10 and total == 9, "level 10 hero has 9 free cards (%d)" % total)
+	check(hero.xp == 0 and hero.xp_need == Player.xp_for(10), "level 10 hero starts its bar from zero")
+	check(hero.hp == hero.max_hp and hero.max_hp > fresh.max_hp, "level 10 hero is healthy and tougher")
+	check(hero.damage > fresh.damage, "level 10 hero hits harder")
+	var one := Player.new()
+	one.start_at_level(1)
+	check(one.level == 1 and one.taken.is_empty(), "level 1 start changes nothing")
+	fresh.free()
+	hero.free()
+	one.free()

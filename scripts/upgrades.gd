@@ -26,6 +26,37 @@ const FALLBACK := [
 ]
 
 
+## Order in which the free cards of a stage's starting level are handed out
+## (repeating, skipping capped cards), so every attempt starts identically.
+const STARTER_ORDER := [
+	"damage", "fire_rate", "max_hp", "multishot", "move_speed", "damage", "fire_rate", "pierce",
+	"crit", "max_hp", "regen", "damage", "fire_rate", "magnet", "multishot", "explosive", "orbit",
+]
+
+
+## The first `n` card ids of the starter build.
+static func starter_picks(n: int) -> Array:
+	var counts := {}
+	var picks := []
+	var rounds := 0
+	while picks.size() < n and rounds < 200:
+		for id in STARTER_ORDER:
+			if picks.size() >= n:
+				break
+			if counts.get(id, 0) < cap(_find(id), 0):
+				counts[id] = counts.get(id, 0) + 1
+				picks.append(id)
+		rounds += 1
+	return picks
+
+
+static func _find(id: String) -> Dictionary:
+	for u in POOL:
+		if u.id == id:
+			return u
+	return {}
+
+
 static func cap(u: Dictionary, cap_bonus: int) -> int:
 	return u.max + cap_bonus * u.step
 

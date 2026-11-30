@@ -1,7 +1,8 @@
 class_name Main
 extends Node3D
-## Runs one stage of the campaign (Campaign.selected) or endless mode. The
-## hero always starts from scratch; only stage progress is saved.
+## Runs one stage of the campaign (Campaign.selected) or endless mode. A stage
+## starts the hero at its fixed start level; endless mode starts at level 1.
+## Only stage progress, gold and shop levels are saved.
 
 const SAVE_PATH := "user://save.cfg"
 const CAM_OFFSET := Vector3(0, 11.0, 7.0)
@@ -66,6 +67,7 @@ func _ready() -> void:
 	if not _endless:
 		_stage_index = clampi(Campaign.selected, 0, Campaign.count() - 1)
 		var s := Campaign.stage(_stage_index)
+		player.start_at_level(s.start_level)
 		director.max_waves = s.waves
 		director.wave_offset = s.wave_offset
 		director.boss_title = s.boss.name
