@@ -92,11 +92,11 @@ func _test_boss() -> void:
 	var d: WaveDirector = _main.director
 	d._to_spawn = 0
 	d._next_wave()
-	var base := roundi(WaveDirector.wave_size(d._eff()) * WaveDirector.DIFFICULTY)
-	_check(d._to_spawn == roundi(WaveDirector.wave_size(d._eff()) * WaveDirector.DIFFICULTY * WaveDirector.AFTER_BOSS_CROWD), "the wave after a boss is bigger (%d vs %d)" % [d._to_spawn, base])
+	var base := roundi(WaveDirector.wave_size(d._eff()) * d.difficulty)
+	_check(d._to_spawn == roundi(WaveDirector.wave_size(d._eff()) * d.difficulty * WaveDirector.AFTER_BOSS_CROWD), "the wave after a boss is bigger (%d vs %d)" % [d._to_spawn, base])
 	d._to_spawn = 0
 	d._next_wave()
-	_check(d._to_spawn == roundi(WaveDirector.wave_size(d._eff()) * WaveDirector.DIFFICULTY), "the wave after that is normal again")
+	_check(d._to_spawn == roundi(WaveDirector.wave_size(d._eff()) * d.difficulty), "the wave after that is normal again")
 
 
 func _test_splitter() -> void:

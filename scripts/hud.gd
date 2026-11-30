@@ -227,10 +227,9 @@ func set_wave(n: int) -> void:
 	_flash_banner(stage_name + "\n" + w if n == 1 and stage_name != "" else w)
 
 
-## Shows what the enemies currently spawn with, as multipliers of their base
-## health and damage.
-func set_enemy_power(hp: float, dmg: float) -> void:
-	_power.text = "Düşman gücü   can ×%.1f   hasar ×%.1f" % [hp, dmg]
+## Shows the current enemy power as one number (WaveDirector.enemy_power).
+func set_enemy_power(power: float) -> void:
+	_power.text = "Düşman gücü   %.1f" % power
 
 
 func _refresh_wave_label() -> void:

@@ -6,6 +6,17 @@ extends RefCounted
 
 const BUSES := {"Music": "music", "SFX": "sfx"}
 
+## Difficulty levels: enemy count, health and damage are multiplied by `mult`.
+## "Zor" (index 2) is the default.
+const DIFFICULTIES := [
+	{"name": "Kolay", "mult": 0.55},
+	{"name": "Normal", "mult": 0.7},
+	{"name": "Zor", "mult": 0.85},
+	{"name": "Acımasız", "mult": 1.0},
+]
+const DEFAULT_DIFFICULTY := 2
+
+static var difficulty := DEFAULT_DIFFICULTY
 static var music := 1.0
 static var sfx := 1.0
 
@@ -15,12 +26,28 @@ static func load_all() -> void:
 	cfg.load(Campaign.save_path)
 	music = _volume(cfg.get_value("settings", "music", 1.0))
 	sfx = _volume(cfg.get_value("settings", "sfx", 1.0))
+	var d = cfg.get_value("settings", "difficulty", DEFAULT_DIFFICULTY)
+	difficulty = clampi(int(d), 0, DIFFICULTIES.size() - 1) if d is int or d is float else DEFAULT_DIFFICULTY
 	apply()
 
 
 static func set_music(v: float) -> void:
 	music = clampf(v, 0.0, 1.0)
 	apply()
+	save()
+
+
+static func difficulty_mult() -> float:
+	return DIFFICULTIES[difficulty].mult
+
+
+static func difficulty_name() -> String:
+	return DIFFICULTIES[difficulty].name
+
+
+## Moves to the next difficulty (wrapping) and saves it.
+static func cycle_difficulty() -> void:
+	difficulty = (difficulty + 1) % DIFFICULTIES.size()
 	save()
 
 
@@ -35,6 +62,7 @@ static func save() -> void:
 	cfg.load(Campaign.save_path)
 	cfg.set_value("settings", "music", music)
 	cfg.set_value("settings", "sfx", sfx)
+	cfg.set_value("settings", "difficulty", difficulty)
 	cfg.save(Campaign.save_path)
 
 

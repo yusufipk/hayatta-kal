@@ -21,6 +21,7 @@ var _story: Label
 var _start: Button
 var _confirm: ConfirmationDialog
 var _bonus_label: Label
+var _difficulty_btn: Button
 var _settings: Control
 
 
@@ -81,6 +82,12 @@ func _build_ui() -> void:
 	var endless := _button("Sonsuz Mod", 24)
 	endless.pressed.connect(func() -> void: _go(Campaign.ENDLESS))
 	box.add_child(endless)
+	_difficulty_btn = _button("", 24)
+	_difficulty_btn.pressed.connect(func() -> void:
+		Settings.cycle_difficulty()
+		_refresh_difficulty())
+	box.add_child(_difficulty_btn)
+	_refresh_difficulty()
 	var options := _button("Ayarlar", 24)
 	options.pressed.connect(func() -> void: _settings.visible = true)
 	box.add_child(options)
@@ -160,6 +167,10 @@ func _build_settings() -> void:
 	var close := UiKit.button("Kapat  (Esc)", 24)
 	close.pressed.connect(func() -> void: _settings.visible = false)
 	box.add_child(close)
+
+
+func _refresh_difficulty() -> void:
+	_difficulty_btn.text = "Zorluk: %s" % Settings.difficulty_name()
 
 
 ## The permanent bonuses earned from bosses so far.

@@ -30,6 +30,8 @@ var _to_spawn := 0
 var _spawn_t := 0.0
 var _interval := 1.0
 var _side := 0
+## Enemy count, health and damage multiplier (Settings difficulty; Main sets it).
+var difficulty := 0.85
 var _boss: Enemy
 var _after_boss := false
 
@@ -41,7 +43,7 @@ func start() -> void:
 func _next_wave() -> void:
 	wave += 1
 	_wave_t = 0.0
-	_to_spawn += roundi(wave_size(_eff()) * DIFFICULTY * (AFTER_BOSS_CROWD if _after_boss else 1.0))
+	_to_spawn += roundi(wave_size(_eff()) * difficulty * (AFTER_BOSS_CROWD if _after_boss else 1.0))
 	_after_boss = false
 	_interval = 13.0 / float(_to_spawn)
 	_spawn_t = 0.0
@@ -62,7 +64,6 @@ static func boss_due(wave_no: int, offset: int, last_wave: int) -> bool:
 ## ENDLESS_EASE of the wave rate, so waves 11+ stay manageable longer.
 ## Global difficulty knob: enemy count, health and damage in every wave and
 ## mode are multiplied by this (0.85 = 15% easier).
-const DIFFICULTY := 0.85
 ## Endless mode: levels cost more XP as waves grow (enemy counts rise much
 ## faster than the XP a level needs). Flat up to wave 8, then +25% per wave.
 static func endless_xp_mult(wave_no: int) -> float:
@@ -161,11 +162,18 @@ func _edge_point(side: int) -> Vector3:
 		_: return Vector3(-SPAWN_EDGE, 0, along)
 
 
-## Health and damage multipliers enemies currently spawn with (what the HUD
-## shows as enemy power).
-func enemy_power() -> Vector2:
+## One number for how strong the current enemies are: the XP an average enemy
+## of this wave is worth, scaled by their health and damage.
+func enemy_power() -> float:
 	var eff := _eff()
-	return Vector2(hp_mult(eff) * DIFFICULTY, dmg_mult(eff) * DIFFICULTY)
+	var chances := kind_chances(eff)
+	var rest := 1.0
+	var avg := 0.0
+	for k in chances:
+		rest -= chances[k]
+		avg += chances[k] * float(Enemy.STATS[k].xp)
+	avg += rest * float(Enemy.STATS[Enemy.Kind.FAST].xp)
+	return avg * sqrt(hp_mult(eff) * difficulty * dmg_mult(eff) * difficulty)
 
 
 func _boss_alive() -> bool:
@@ -175,7 +183,7 @@ func _boss_alive() -> bool:
 func _spawn_boss() -> void:
 	var eff := _eff()
 	var b := Boss.new()
-	b.setup(Enemy.Kind.BOSS, hp_mult(eff) * DIFFICULTY, speed_mult(eff), dmg_mult(eff) * DIFFICULTY)
+	b.setup(Enemy.Kind.BOSS, hp_mult(eff) * difficulty, speed_mult(eff), dmg_mult(eff) * difficulty)
 	b.title = boss_title
 	b.tint = boss_tint
 	b.player = player
@@ -193,7 +201,7 @@ func _spawn_cluster(n: int) -> void:
 	var eff := _eff()
 	for i in n:
 		var e := Enemy.new()
-		e.setup(pick_kind(eff, randf()), hp_mult(eff) * DIFFICULTY, speed_mult(eff), dmg_mult(eff) * DIFFICULTY)
+		e.setup(pick_kind(eff, randf()), hp_mult(eff) * difficulty, speed_mult(eff), dmg_mult(eff) * difficulty)
 		e.player = player
 		e.gem_parent = gem_parent
 		enemy_parent.add_child(e)

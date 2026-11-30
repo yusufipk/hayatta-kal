@@ -380,7 +380,20 @@ func test_floating_text_cap() -> void:
 func test_endless_ease() -> void:
 	var dir := WaveDirector.new()
 	dir.wave = 1
-	check(is_equal_approx(dir.enemy_power().x, WaveDirector.DIFFICULTY), "enemy power at wave 1 is the difficulty knob")
+	dir.difficulty = 1.0
+	check(is_equal_approx(dir.enemy_power(), 1.0), "wave 1 enemies are worth 1 XP at full difficulty")
+	var weak := dir.enemy_power()
+	dir.wave = 14
+	check(dir.enemy_power() > weak, "enemy power grows with the wave")
+	dir.difficulty = 0.5
+	var easier := dir.enemy_power()
+	dir.difficulty = 1.0
+	check(easier < dir.enemy_power(), "a lower difficulty lowers enemy power")
+	check(Settings.DIFFICULTIES.size() == 4 and Settings.difficulty == 2 and Settings.difficulty_name() == "Zor", "four levels, Zor by default")
+	var last := -1.0
+	for d in Settings.DIFFICULTIES:
+		check(d.mult > last, "difficulty multipliers rise")
+		last = d.mult
 	dir.free()
 	check(WaveDirector.endless_xp_mult(8) == 1.0, "endless XP cost is flat up to wave 8")
 	check(is_equal_approx(WaveDirector.endless_xp_mult(14), 2.5), "wave 14 levels cost 2.5x")
