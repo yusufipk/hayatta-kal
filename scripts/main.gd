@@ -67,6 +67,7 @@ func _ready() -> void:
 	pause_menu.resumed.connect(_toggle_pause)
 	pause_menu.to_map.connect(_to_map)
 	player.health_changed.connect(_on_player_health)
+	hud.bind_player(player)
 	Shop.apply(player)
 	director.player = player
 	director.enemy_parent = $Enemies

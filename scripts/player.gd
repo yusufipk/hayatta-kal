@@ -5,6 +5,8 @@ signal died
 signal health_changed(hp: float, max_hp: float)
 signal xp_changed(xp: int, need: int, level: int)
 signal leveled_up
+## Any change to the stats StatsPanel shows (cards, start level, shop bonuses).
+signal stats_changed
 
 const RADIUS := 0.4
 ## Angle between neighbouring arrows of a multishot fan. Small enough that a
@@ -137,6 +139,11 @@ func shot_damage(roll: float) -> float:
 	return damage * (2.0 if roll < crit_chance else 1.0)
 
 
+## Orbiting blades the hero currently has.
+func blade_count() -> int:
+	return _orbit.blades if _orbit else 0
+
+
 func take_damage(amount: float) -> void:
 	if dead:
 		return
@@ -170,6 +177,7 @@ func start_at_level(lvl: int) -> void:
 	hp = max_hp
 	health_changed.emit(hp, max_hp)
 	xp_changed.emit(xp, xp_need, level)
+	stats_changed.emit()
 
 
 func add_xp(amount: int) -> void:
@@ -224,3 +232,4 @@ func apply_upgrade(id: String) -> void:
 		"explosive":
 			blast = 1.5 if blast == 0.0 else blast + 0.5
 	health_changed.emit(hp, max_hp)
+	stats_changed.emit()

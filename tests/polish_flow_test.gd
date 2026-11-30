@@ -66,8 +66,15 @@ func _ready() -> void:
 	_check(Fx.active == 1, "hitting an enemy spawns a spark burst")
 	e.hit(1e9, Vector3.RIGHT)
 	_check(Fx.active == 3, "the killing blow adds a spark and a death burst (%d)" % Fx.active)
+	_check(Fx.texts == 1, "a kill shows its XP as floating text (%d)" % Fx.texts)
 	await get_tree().create_timer(1.5).timeout
 	_check(Fx.active == 0, "bursts clean themselves up (%d left)" % Fx.active)
+	_check(Fx.texts == 0, "floating texts fade away (%d left)" % Fx.texts)
+
+	m.player.add_xp(2)
+	_check(m.hud._xp_text.text == "2 / 5", "the XP bar shows numbers (%s)" % m.hud._xp_text.text)
+	m.player.apply_upgrade("pierce")
+	_check(m.hud._stats.is_row_visible("pierce"), "taking a card adds its row to the HUD stats")
 
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
 	print("polish flow: %s" % ("FAILED" if _failed else "ok"))

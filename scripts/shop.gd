@@ -64,6 +64,7 @@ static func apply(p: Player) -> void:
 	p.move_speed *= 1.0 + 0.03 * level("speed")
 	p.pickup_radius *= 1.0 + 0.15 * level("magnet")
 	p.health_changed.emit(p.hp, p.max_hp)
+	p.stats_changed.emit()
 
 
 static func reset() -> void:

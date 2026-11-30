@@ -43,14 +43,15 @@ static func starter_picks(n: int) -> Array:
 		for id in STARTER_ORDER:
 			if picks.size() >= n:
 				break
-			if counts.get(id, 0) < cap(_find(id), 0):
+			if counts.get(id, 0) < cap(card(id), 0):
 				counts[id] = counts.get(id, 0) + 1
 				picks.append(id)
 		rounds += 1
 	return picks
 
 
-static func _find(id: String) -> Dictionary:
+## The POOL entry with this id ({} when unknown).
+static func card(id: String) -> Dictionary:
 	for u in POOL:
 		if u.id == id:
 			return u

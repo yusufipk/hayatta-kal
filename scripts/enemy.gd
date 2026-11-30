@@ -264,6 +264,8 @@ func _die() -> void:
 		for side in [-1.0, 1.0]:
 			spawn_child(Kind.MINI, global_position + Vector3(side * 0.7, 0, 0))
 	if xp_value > 0:
+		Fx.floating_text(get_parent(), global_position + Vector3(0, 2.0, 0), "+%d" % xp_value,
+			Color(0.55, 0.9, 1.0), 40 if xp_value < 5 else (56 if xp_value < 20 else 72))
 		var gem := Gem.new()
 		gem.value = xp_value
 		gem_parent.add_child(gem)

@@ -14,7 +14,7 @@ func _ready() -> void:
 		"test_campaign_defaults", "test_campaign_complete", "test_campaign_corrupt_save",
 		"test_roll_never_empty", "test_cap_bonus", "test_wave_size",
 		"test_kind_unlocks", "test_pick_kind_order", "test_late_scaling",
-		"test_boss_rules", "test_settings", "test_fx_cap", "test_start_levels", "test_shop", "test_story_data", "test_dialogue", "test_every_card_applies", "test_every_card_has_icon", "test_every_card_is_dealt", "test_crit_roll",
+		"test_boss_rules", "test_stats_panel", "test_floating_text_cap", "test_settings", "test_fx_cap", "test_start_levels", "test_shop", "test_story_data", "test_dialogue", "test_every_card_applies", "test_every_card_has_icon", "test_every_card_is_dealt", "test_crit_roll",
 	]:
 		Campaign.save_path = TEST_SAVE
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
@@ -320,3 +320,50 @@ func test_fx_cap() -> void:
 	parent.free()
 	Fx.burst(null, Vector3.ZERO, Color.WHITE)
 	check(Fx.active == 0, "a burst without a parent is ignored")
+
+
+func test_stats_panel() -> void:
+	var panel := StatsPanel.new()
+	add_child(panel)
+	var p := Player.new()
+	panel.bind(p)
+	for id in ["damage", "fire_rate", "move_speed", "multishot"]:
+		check(panel.is_row_visible(id), "core stat %s is always shown" % id)
+	for id in ["pierce", "crit", "regen", "magnet", "explosive", "orbit"]:
+		check(not panel.is_row_visible(id), "stat %s is hidden until its card is taken" % id)
+	check(panel.value_text("damage") == "10", "base damage reads 10 (%s)" % panel.value_text("damage"))
+	check(panel.value_text("multishot") == "1", "one arrow at the start")
+	p.apply_upgrade("damage")
+	check(panel.value_text("damage") == "12.5", "a damage card updates the panel (%s)" % panel.value_text("damage"))
+	p.apply_upgrade("fire_rate")
+	check(panel.value_text("fire_rate") == "2.2/sn", "fire rate shown per second (%s)" % panel.value_text("fire_rate"))
+	p.apply_upgrade("crit")
+	check(panel.is_row_visible("crit") and panel.value_text("crit") == "10%", "crit row appears with its chance")
+	p.apply_upgrade("orbit")
+	p.apply_upgrade("orbit")
+	check(panel.is_row_visible("orbit") and panel.value_text("orbit") == "2", "blade row counts blades")
+	p.apply_upgrade("explosive")
+	p.apply_upgrade("explosive")
+	check(panel.value_text("explosive") == "2", "explosive row shows the blast radius (%s)" % panel.value_text("explosive"))
+	var fresh := Player.new()
+	fresh.start_at_level(10)
+	var panel2 := StatsPanel.new()
+	add_child(panel2)
+	panel2.bind(fresh)
+	check(panel2.value_text("damage") != "10", "a start-level hero shows boosted stats")
+	check(not panel2.value_text("fire_rate").is_empty(), "fire rate has text")
+	panel.free()
+	panel2.free()
+	p.free()
+	fresh.free()
+
+
+func test_floating_text_cap() -> void:
+	var parent := Node3D.new()
+	add_child(parent)
+	Fx.reset()
+	for i in 60:
+		Fx.floating_text(parent, Vector3.ZERO, "+1", Color.WHITE)
+	check(Fx.texts == Fx.MAX_TEXTS and parent.get_child_count() == Fx.MAX_TEXTS, "floating texts are capped at %d (%d)" % [Fx.MAX_TEXTS, Fx.texts])
+	Fx.reset()
+	parent.free()

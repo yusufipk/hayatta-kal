@@ -8,6 +8,8 @@ var _level: Label
 var _hp_bar: ProgressBar
 var _hp_text: Label
 var _xp_bar: ProgressBar
+var _xp_text: Label
+var _stats: StatsPanel
 var _over: Control
 var _over_time: Label
 var _over_best: Label
@@ -79,6 +81,12 @@ func _ready() -> void:
 	_xp_bar.offset_left = 24
 	_xp_bar.offset_right = -24
 	root.add_child(_xp_bar)
+	_xp_text = _label(14, Color.WHITE)
+	_xp_text.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_xp_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_xp_bar.add_child(_xp_text)
+	_stats = StatsPanel.new()
+	root.add_child(_stats)
 	_level = _label(22, Color(0.6, 0.95, 1.0))
 	_level.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	_level.position = Vector2(26, -58)
@@ -205,9 +213,15 @@ func set_health(hp: float, max_hp: float) -> void:
 	_hp_text.text = "%d / %d" % [ceili(hp), int(max_hp)]
 
 
+## Hooks the stats panel up to the hero.
+func bind_player(p: Player) -> void:
+	_stats.bind(p)
+
+
 func set_xp(xp: int, need: int, level: int) -> void:
 	_xp_bar.max_value = need
 	_xp_bar.value = xp
+	_xp_text.text = "%d / %d" % [xp, need]
 	_level.text = "Seviye %d" % level
 
 
