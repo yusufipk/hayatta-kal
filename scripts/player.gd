@@ -33,6 +33,8 @@ var blast := 0.0
 var xp := 0
 var level := 1
 var xp_need := 5
+## Multiplies the XP every level costs; Main sets it per campaign stage.
+var xp_mult := 1.0
 var pending_levels := 0
 ## Gold collected this run; Main banks it into the Shop when the run ends.
 var gold := 0
@@ -164,16 +166,22 @@ static func xp_for(lvl: int) -> int:
 	return int(3 + lvl * 2.5 + pow(lvl, 1.3))
 
 
+## XP this hero needs to leave level `lvl` (stage multiplier included).
+func need_for(lvl: int) -> int:
+	return maxi(1, roundi(xp_for(lvl) * xp_mult))
+
+
 ## Starts the run as if the hero had already reached `lvl`: hands out the free
 ## cards Upgrades.starter_picks chooses and sets level and XP.
 func start_at_level(lvl: int) -> void:
+	xp_need = need_for(maxi(lvl, 1))
 	if lvl <= 1:
 		return
 	for id in Upgrades.starter_picks(lvl - 1):
 		apply_upgrade(id)
 	level = lvl
 	xp = 0
-	xp_need = xp_for(lvl)
+	xp_need = need_for(lvl)
 	hp = max_hp
 	health_changed.emit(hp, max_hp)
 	xp_changed.emit(xp, xp_need, level)
@@ -187,7 +195,7 @@ func add_xp(amount: int) -> void:
 	while xp >= xp_need:
 		xp -= xp_need
 		level += 1
-		xp_need = xp_for(level)
+		xp_need = need_for(level)
 		pending_levels += 1
 	xp_changed.emit(xp, xp_need, level)
 	if pending_levels > 0:

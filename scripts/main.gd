@@ -81,6 +81,7 @@ func _ready() -> void:
 	if not _endless:
 		_stage_index = clampi(Campaign.selected, 0, Campaign.count() - 1)
 		var s := Campaign.stage(_stage_index)
+		player.xp_mult = s.xp_mult
 		player.start_at_level(s.start_level)
 		director.max_waves = s.waves
 		director.wave_offset = s.wave_offset

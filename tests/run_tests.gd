@@ -277,6 +277,15 @@ func test_start_levels() -> void:
 	check(hero.xp == 0 and hero.xp_need == Player.xp_for(10), "level 10 hero starts its bar from zero")
 	check(hero.hp == hero.max_hp and hero.max_hp > fresh.max_hp, "level 10 hero is healthy and tougher")
 	check(hero.damage > fresh.damage, "level 10 hero hits harder")
+	var slow := Player.new()
+	slow.xp_mult = 2.0
+	slow.start_at_level(10)
+	check(slow.xp_need == 2 * Player.xp_for(10), "xp_mult doubles the XP a level costs")
+	slow.add_xp(slow.xp_need)
+	check(slow.level == 11 and slow.xp_need == 2 * Player.xp_for(11), "levelling up keeps the multiplier")
+	slow.free()
+	for i in Campaign.count():
+		check(Campaign.stage(i).xp_mult >= (1.0 if i == 0 else Campaign.stage(i - 1).xp_mult), "stage %d xp_mult does not drop" % (i + 1))
 	var one := Player.new()
 	one.start_at_level(1)
 	check(one.level == 1 and one.taken.is_empty(), "level 1 start changes nothing")
