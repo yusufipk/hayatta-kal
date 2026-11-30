@@ -37,9 +37,9 @@ const GOLD := {
 	Kind.SPLITTER: 2, Kind.MINI: 0, Kind.BOSS: 40,
 }
 
-const SPITTER_NEAR := 8.0
-const SPITTER_FAR := 12.0
-const SHOT_RANGE := 16.0
+const SPITTER_NEAR := 5.5
+const SPITTER_FAR := 8.0
+const SHOT_RANGE := 10.0
 const SHOT_COOLDOWN := 2.2
 const SHOT_DAMAGE := 14.0
 

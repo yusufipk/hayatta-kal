@@ -3,7 +3,7 @@ extends Node3D
 ## Slow glowing bolt fired by spitters. Hurts the player once, then vanishes.
 
 const SPEED := 9.0
-const LIFE := 4.0
+const LIFE := 2.2
 const HIT_RADIUS := 0.35
 
 var dir := Vector3.FORWARD
