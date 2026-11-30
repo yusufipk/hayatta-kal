@@ -22,6 +22,7 @@ var _start: Button
 var _confirm: ConfirmationDialog
 var _gold_label: Label
 var _shop: Control
+var _settings: Control
 var _shop_gold: Label
 var _shop_rows: VBoxContainer
 
@@ -86,6 +87,9 @@ func _build_ui() -> void:
 	var shop := _button("Dükkan", 24)
 	shop.pressed.connect(_open_shop)
 	box.add_child(shop)
+	var options := _button("Ayarlar", 24)
+	options.pressed.connect(func() -> void: _settings.visible = true)
+	box.add_child(options)
 	var reset := _button("İlerlemeyi sıfırla", 18)
 	reset.pressed.connect(func() -> void: _confirm.popup_centered())
 	box.add_child(reset)
@@ -104,6 +108,7 @@ func _build_ui() -> void:
 	_gold_label.position = Vector2(1100, 40)
 	add_child(_gold_label)
 	_build_shop()
+	_build_settings()
 
 	var hint := _label("← →  bölüm seç     Enter  başla", 20, INK.darkened(0.35))
 	hint.position = Vector2(60, 840)
@@ -140,6 +145,28 @@ func _button(text: String, size: int) -> Button:
 	b.add_theme_color_override("font_color", INK)
 	b.add_theme_color_override("font_hover_color", GOLD)
 	return b
+
+
+func _build_settings() -> void:
+	_settings = ColorRect.new()
+	(_settings as ColorRect).color = Color(0, 0, 0, 0.6)
+	_settings.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_settings.visible = false
+	add_child(_settings)
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", UiKit.panel_style())
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_settings.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 20)
+	panel.add_child(box)
+	box.add_child(UiKit.label("Ayarlar", 44, UiKit.GOLD))
+	box.add_child(SettingsPanel.new())
+	var close := UiKit.button("Kapat  (Esc)", 24)
+	close.pressed.connect(func() -> void: _settings.visible = false)
+	box.add_child(close)
 
 
 func _build_shop() -> void:
@@ -263,9 +290,10 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _shop.visible:
+	if _shop.visible or _settings.visible:
 		if event is InputEventKey and event.pressed and (event as InputEventKey).physical_keycode == KEY_ESCAPE:
 			_shop.visible = false
+			_settings.visible = false
 			get_viewport().set_input_as_handled()
 		return
 	if not event is InputEventKey or not event.pressed or event.echo or _confirm.visible:

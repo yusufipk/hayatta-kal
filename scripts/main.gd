@@ -14,6 +14,9 @@ const MAP := "res://scenes/map.tscn"
 @onready var camera: Camera3D = $Camera3D
 
 var dialogue: DialogueScreen
+var pause_menu: PauseMenu
+## Number of camera shakes so far (tests read it; the shake itself is brief).
+var shake_count := 0
 
 var elapsed := 0.0
 var best_time := 0.0
@@ -25,6 +28,8 @@ var _stage_index := 0
 var _won := false
 var _win_pending := false
 var _last_gold := -1
+var _shake := 0.0
+var _last_hp := 0.0
 
 
 static func ensure_input() -> void:
@@ -54,8 +59,14 @@ func _ready() -> void:
 	player.leveled_up.connect(_on_leveled_up)
 	player.died.connect(_on_died)
 	level_up.chosen.connect(_on_upgrade_chosen)
+	Fx.reset()
 	dialogue = DialogueScreen.new()
 	add_child(dialogue)
+	pause_menu = PauseMenu.new()
+	add_child(pause_menu)
+	pause_menu.resumed.connect(_toggle_pause)
+	pause_menu.to_map.connect(_to_map)
+	player.health_changed.connect(_on_player_health)
 	Shop.apply(player)
 	director.player = player
 	director.enemy_parent = $Enemies
@@ -101,6 +112,34 @@ func _on_intro_done() -> void:
 	director.start()
 
 
+## Brief camera shake; `amount` is the peak offset in world units.
+func shake(amount: float) -> void:
+	_shake = maxf(_shake, amount)
+	shake_count += 1
+
+
+func _on_player_health(hp: float, _max_hp: float) -> void:
+	# Only real hits shake the screen, not the per-frame trickle of contact damage.
+	if _last_hp - hp >= 5.0:
+		shake(0.12)
+	_last_hp = hp
+
+
+func _can_pause() -> bool:
+	if game_over or _won or _choosing or dialogue.is_open():
+		return false
+	return pause_menu.is_open() or not get_tree().paused
+
+
+func _toggle_pause() -> void:
+	if pause_menu.is_open():
+		pause_menu.close()
+		get_tree().paused = false
+	elif _can_pause():
+		pause_menu.open()
+		get_tree().paused = true
+
+
 func _process(delta: float) -> void:
 	if player.gold != _last_gold:
 		_last_gold = player.gold
@@ -110,9 +149,17 @@ func _process(delta: float) -> void:
 	hud.set_time(elapsed, best_time)
 	var target := player.global_position + CAM_OFFSET
 	camera.global_position = camera.global_position.lerp(target, 1.0 - exp(-6.0 * delta))
+	camera.h_offset = randf_range(-1.0, 1.0) * _shake
+	camera.v_offset = randf_range(-1.0, 1.0) * _shake
+	_shake = maxf(_shake - delta * 0.9, 0.0)
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo \
+			and (event as InputEventKey).physical_keycode == KEY_ESCAPE and _can_pause():
+		get_viewport().set_input_as_handled()
+		_toggle_pause()
+		return
 	if _won:
 		if event is InputEventKey and event.pressed and not event.echo \
 				and (event as InputEventKey).physical_keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_M]:
@@ -138,6 +185,7 @@ func _on_leveled_up() -> void:
 	_choosing = true
 	get_tree().paused = true
 	Audio.play("level_up", -3.0, 0.0)
+	Fx.burst(self, player.global_position + Vector3(0, 1.0, 0), UiKit.GOLD, 24, 6.0, 0.15, 0.7)
 	level_up.open(choices)
 	if _autopilot:
 		_on_upgrade_chosen.call_deferred(choices.pick_random().id)
@@ -160,6 +208,7 @@ func _on_boss_spawned(boss: Boss) -> void:
 	hud.show_boss(boss.title, boss.hp, boss.max_hp)
 	boss.health_changed.connect(hud.set_boss_hp)
 	boss.defeated.connect(hud.hide_boss)
+	boss.slammed.connect(func() -> void: shake(0.3))
 
 
 func _on_stage_cleared() -> void:

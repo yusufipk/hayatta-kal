@@ -231,6 +231,7 @@ func hit(dmg: float, from_dir: Vector3) -> void:
 		return
 	hp -= dmg
 	_visual.flash()
+	Fx.burst(get_parent(), global_position + Vector3(0, 1.0, 0), Color(1.0, 0.85, 0.5), 4, 3.0, 0.09, 0.25)
 	Audio.play("hit", -9.0, 0.12)
 	_knock = from_dir * _knock_force()
 	if hp <= 0:
@@ -255,6 +256,8 @@ func _die() -> void:
 		player.gold += GOLD[kind]
 	Audio.play("brute_die" if kind in [Kind.BRUTE, Kind.ELITE, Kind.BOSS] else "enemy_die", -4.0, 0.1)
 	remove_from_group(&"enemies")
+	Fx.burst(get_parent(), global_position + Vector3(0, 0.9, 0), (STATS[kind].color as Color).lightened(0.3),
+		24 if kind == Kind.BOSS else 10, 5.0, 0.16, 0.5)
 	collision_layer = 0
 	collision_mask = 0
 	if kind == Kind.SPLITTER:

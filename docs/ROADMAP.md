@@ -32,5 +32,8 @@ Sonraya kalan: bölümlere özel düşman karışımı.
 Her bölümün ilk girişinde kısa bir diyalog (Yaşlı Kâhin, Avcı, Lanet), ilk temizlemede çıkış diyaloğu, son bölümde final sahnesi. Düşmanlar altın bırakır: zaferde hepsi, ölümde yarısı kasaya girer. Haritadaki dükkandan dört kalıcı küçük bonus alınır (can, hasar, hız, toplama alanı); seviye ve kartlar bölümün başlangıç seviyesinden gelir, dükkan bonusları üstüne biner.
 Sonraya kalanlar: bölüm sonu özeti, daha fazla dükkan ürünü, sonsuz mod için ayrı rekor tablosu.
 
-### Aşama 5: Cilalama
-Parçacık efektleri, bölüme özel müzik tonu/ses, ayarlar menüsü, denge turu.
+### Aşama 5: Cilalama (tamamlandı, kalanlar aşağıda)
+- Ayarlar: müzik ve efekt ses seviyesi (kayıtlı), haritada "Ayarlar" düğmesi, oyunda Esc ile duraklatma menüsü (devam, ses, haritaya dön).
+- Parçacık efektleri: vuruş kıvılcımı, ölüm patlaması, mücevher toplama, seviye atlama, boss yumruğu; en fazla 40 efekt aynı anda.
+- Ekran sarsıntısı: boss yumruğu ve ağır hasar.
+Sonraya kalanlar: bölüme özel müzik tonu (müzik dosyası tek, dinleyerek ayarlamak gerek), denge turu (oynayarak yapılmalı), bölüme özel düşman karışımı.

@@ -61,6 +61,7 @@ func _physics_process(delta: float) -> void:
 	if to.length() < 0.5:
 		Audio.play("gem", -8.0, 0.1)
 		(_target as Player).add_xp(value)
+		Fx.burst(get_parent(), global_position + Vector3(0, 0.5, 0), Color(0.4, 0.9, 1.0), 5, 3.0, 0.08, 0.3)
 		queue_free()
 		return
 	global_position += to.normalized() * minf(_speed * delta, to.length())

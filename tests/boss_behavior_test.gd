@@ -66,6 +66,7 @@ func _test_boss() -> void:
 			break
 	_check(seen_telegraph, "boss showed a ground telegraph before slamming")
 	_check(boss.slams_done >= 1, "boss slammed")
+	_check(_main.shake_count >= 1, "a boss slam shakes the camera")
 	_check(boss.summons_done >= 1, "boss summoned helpers")
 	_check(_count(Enemy.Kind.FAST) >= 3, "summoned fast enemies are in play")
 	_main.player.hp = 1e9

@@ -14,7 +14,7 @@ func _ready() -> void:
 		"test_campaign_defaults", "test_campaign_complete", "test_campaign_corrupt_save",
 		"test_roll_never_empty", "test_cap_bonus", "test_wave_size",
 		"test_kind_unlocks", "test_pick_kind_order", "test_late_scaling",
-		"test_boss_rules", "test_start_levels", "test_shop", "test_story_data", "test_dialogue", "test_every_card_applies", "test_every_card_has_icon", "test_every_card_is_dealt", "test_crit_roll",
+		"test_boss_rules", "test_settings", "test_fx_cap", "test_start_levels", "test_shop", "test_story_data", "test_dialogue", "test_every_card_applies", "test_every_card_has_icon", "test_every_card_is_dealt", "test_crit_roll",
 	]:
 		Campaign.save_path = TEST_SAVE
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
@@ -283,3 +283,40 @@ func test_start_levels() -> void:
 	fresh.free()
 	hero.free()
 	one.free()
+
+
+func test_settings() -> void:
+	check(AudioServer.get_bus_index("Music") >= 0 and AudioServer.get_bus_index("SFX") >= 0, "Audio creates the Music and SFX buses")
+	Settings.set_music(0.5)
+	Settings.music = 1.0
+	Settings.load_all()
+	check(is_equal_approx(Settings.music, 0.5), "music volume is saved and reloaded")
+	check(is_equal_approx(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Music")), Settings.db_for(0.5)), "bus follows the slider")
+	Settings.set_sfx(2.0)
+	check(Settings.sfx == 1.0, "volume above 1 is clamped")
+	Settings.set_sfx(-1.0)
+	check(Settings.sfx == 0.0 and Settings.db_for(0.0) == -80.0, "volume 0 is silence")
+	Campaign.reset()
+	Settings.load_all()
+	check(is_equal_approx(Settings.music, 0.5) and Settings.sfx == 0.0, "resetting progress keeps the settings")
+	var cfg := ConfigFile.new()
+	cfg.set_value("settings", "music", "loud")
+	cfg.set_value("settings", "sfx", -5)
+	cfg.save(TEST_SAVE)
+	Settings.load_all()
+	check(Settings.music == 1.0 and Settings.sfx == 0.0, "corrupt settings fall back (music %s, sfx %s)" % [Settings.music, Settings.sfx])
+	Settings.set_music(1.0)
+	Settings.set_sfx(1.0)
+
+
+func test_fx_cap() -> void:
+	var parent := Node3D.new()
+	add_child(parent)
+	Fx.reset()
+	for i in 100:
+		Fx.burst(parent, Vector3.ZERO, Color.WHITE)
+	check(Fx.active == Fx.MAX_ACTIVE and parent.get_child_count() == Fx.MAX_ACTIVE, "bursts are capped at %d (%d)" % [Fx.MAX_ACTIVE, Fx.active])
+	Fx.reset()
+	parent.free()
+	Fx.burst(null, Vector3.ZERO, Color.WHITE)
+	check(Fx.active == 0, "a burst without a parent is ignored")

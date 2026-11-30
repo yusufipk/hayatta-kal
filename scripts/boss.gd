@@ -6,6 +6,8 @@ extends Enemy
 
 signal health_changed(hp: float, max_hp: float)
 signal defeated
+## Emitted when a slam lands; Main shakes the camera.
+signal slammed
 
 const SLAM_RADIUS := 3.8
 const SLAM_WINDUP := 1.1
@@ -84,6 +86,8 @@ func _start_slam() -> void:
 func _slam_hit() -> void:
 	slams_done += 1
 	Audio.play("brute_die", -8.0, 0.05)
+	Fx.burst(get_parent(), _slam_at + Vector3(0, 0.3, 0), Color(1.0, 0.55, 0.3), 30, 7.0, 0.2, 0.6)
+	slammed.emit()
 	var d := player.global_position - _slam_at
 	if Vector2(d.x, d.z).length() < SLAM_RADIUS + Player.RADIUS:
 		player.take_damage(SLAM_DAMAGE * _dmg_mult)
