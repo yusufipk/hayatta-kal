@@ -8,6 +8,9 @@ const SPIN := 3.5
 const HIT_DIST := 0.9
 const TICK := 0.45
 const DAMAGE_SHARE := 0.6
+## Enemies this close to the hero (edge to centre) are hit by the whole ring,
+## so one hugging the hero cannot slip between the blades.
+const CORE_DIST := 1.4
 
 var player: Player
 var blades := 0
@@ -41,12 +44,31 @@ func _physics_process(delta: float) -> void:
 			if en.dying:
 				continue
 			var d := Vector2(en.global_position.x - at.x, en.global_position.z - at.z)
+			# Every blade keeps its own hit timer per enemy.
+			var key := en.get_instance_id() * 64 + i
 			if d.length() < HIT_DIST + en.radius * 0.5 \
-					and _clock - _last_hit.get(en.get_instance_id(), -1.0) >= TICK:
-				_last_hit[en.get_instance_id()] = _clock
-				var away := en.global_position - global_position
-				away.y = 0
-				en.hit(player.damage * DAMAGE_SHARE, away.normalized())
+					and _clock - _last_hit.get(key, -1.0) >= TICK:
+				_last_hit[key] = _clock
+				_strike(en)
+	# The inner ring: enemies hugging the hero are hit once per tick for every
+	# blade, spread evenly over the tick.
+	for e in enemies:
+		var en := e as Enemy
+		if en.dying:
+			continue
+		var d := Vector2(en.global_position.x - global_position.x, en.global_position.z - global_position.z)
+		var key := en.get_instance_id() * 64 + 63
+		if d.length() < CORE_DIST + en.radius * 0.5 \
+				and _clock - _last_hit.get(key, -1.0) >= TICK / blades:
+			_last_hit[key] = _clock
+			_strike(en)
+
+
+func _strike(en: Enemy) -> void:
+	var away := en.global_position - global_position
+	away.y = 0
+	# Blades can crit like arrows.
+	en.hit(player.shot_damage(randf()) * DAMAGE_SHARE, away.normalized())
 
 
 func _rebuild() -> void:

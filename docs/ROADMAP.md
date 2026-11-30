@@ -37,3 +37,8 @@ Sonraya kalanlar: bölüm sonu özeti, daha fazla dükkan ürünü, sonsuz mod i
 - Parçacık efektleri: vuruş kıvılcımı, ölüm patlaması, mücevher toplama, seviye atlama, boss yumruğu; en fazla 40 efekt aynı anda.
 - Ekran sarsıntısı: boss yumruğu ve ağır hasar.
 Sonraya kalanlar: bölüme özel müzik tonu (müzik dosyası tek, dinleyerek ayarlamak gerek), denge turu (oynayarak yapılmalı), bölüme özel düşman karışımı.
+
+### Aşama 6: Kart düzeltmeleri (tamamlandı)
+- **Patlayan Ok:** her ek kart patlama hasarını artırır (%50, %65, %80, ...); patlama okla birlikte kritik vurur.
+- **Dönen Bıçaklar:** her bıçağın düşman başına kendi vuruş sayacı var; kahramana yapışan düşmanlar iç halka ile vurulur (bıçak sayısı kadar vuruş); bıçaklar da kritik vurur.
+- Sonraya kalanlar: bölüme özel düşman karışımı, bölüm sonu özeti, yeni kartlar (sekme, yavaşlatma, can çalma).

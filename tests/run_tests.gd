@@ -163,6 +163,11 @@ func test_crit_roll() -> void:
 	p.apply_upgrade("crit")
 	check(is_equal_approx(p.shot_damage(0.05), p.damage * 2.0), "low roll crits for double damage")
 	check(is_equal_approx(p.shot_damage(0.5), p.damage), "high roll does not crit")
+	check(is_equal_approx(p.blast_share(), 0.5), "no explosive card: base share")
+	p.apply_upgrade("explosive")
+	p.apply_upgrade("explosive")
+	p.apply_upgrade("explosive")
+	check(is_equal_approx(p.blast_share(), 0.8), "three explosive cards deal 80%% of the hero's damage (%f)" % p.blast_share())
 	p.free()
 
 

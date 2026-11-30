@@ -128,10 +128,12 @@ func _shoot(dir: Vector3) -> void:
 		var offset := (i - (shots - 1) / 2.0) * spread
 		var p := Projectile.new()
 		p.dir = dir.rotated(Vector3.UP, offset)
-		p.damage = shot_damage(randf())
+		var crit := randf() < crit_chance
+		p.damage = damage * (2.0 if crit else 1.0)
 		p.pierce = pierce
 		p.blast = blast
-		p.blast_damage = damage * 0.5
+		# Explosions grow with the card level and crit together with the arrow.
+		p.blast_damage = damage * blast_share() * (2.0 if crit else 1.0)
 		projectile_parent.add_child(p)
 		p.global_position = global_position + Vector3(0, 1.1, 0) + p.dir * 0.5
 
@@ -139,6 +141,12 @@ func _shoot(dir: Vector3) -> void:
 ## Damage of one arrow; `roll` in [0, 1) decides whether it is a critical hit.
 func shot_damage(roll: float) -> float:
 	return damage * (2.0 if roll < crit_chance else 1.0)
+
+
+## Share of the hero's damage an explosion deals: 50% at the first card, +15%
+## for every further one.
+func blast_share() -> float:
+	return 0.5 + 0.15 * maxi(0, int(taken.get("explosive", 0)) - 1)
 
 
 ## Orbiting blades the hero currently has.

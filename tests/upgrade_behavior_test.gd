@@ -119,6 +119,10 @@ func _test_orbit() -> void:
 	await _wait(2.5)
 	_check(_hurt(e), "an orbiting blade hurts an enemy standing on its path")
 	await _clear()
+	var hugger := _spawn(Vector3(0.7, 0, 0))
+	await _wait(1.0)
+	_check(_hurt(hugger), "the inner ring hurts an enemy hugging the hero")
+	await _clear()
 
 
 func _test_regen() -> void:
