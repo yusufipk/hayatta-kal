@@ -77,6 +77,14 @@ func _ready() -> void:
 	director.wave_started.connect(hud.set_wave)
 	director.wave_started.connect(func(_n: int) -> void: Audio.play("wave", -4.0, 0.0))
 	director.stage_cleared.connect(_on_stage_cleared)
+	if _endless:
+		director.wave_started.connect(func(n: int) -> void:
+			var m := WaveDirector.endless_xp_mult(n)
+			if m == player.xp_mult:
+				return
+			player.xp_mult = m
+			player.xp_need = player.need_for(player.level)
+			player.xp_changed.emit(player.xp, player.xp_need, player.level))
 	director.boss_spawned.connect(_on_boss_spawned)
 	if not _endless:
 		_stage_index = clampi(Campaign.selected, 0, Campaign.count() - 1)

@@ -379,6 +379,9 @@ func test_floating_text_cap() -> void:
 
 
 func test_endless_ease() -> void:
+	check(WaveDirector.endless_xp_mult(8) == 1.0, "endless XP cost is flat up to wave 8")
+	check(is_equal_approx(WaveDirector.endless_xp_mult(14), 2.5), "wave 14 levels cost 2.5x")
+	check(WaveDirector.endless_xp_mult(30) > WaveDirector.endless_xp_mult(20), "endless XP cost keeps growing")
 	for eff in range(1, 11):
 		check(WaveDirector.eased(eff, true) == eff, "endless waves up to 10 are not eased (%d)" % eff)
 	check(WaveDirector.eased(11, true) == 10, "wave 11 of endless feels like wave 10")

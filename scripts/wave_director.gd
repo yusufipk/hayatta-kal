@@ -63,6 +63,12 @@ static func boss_due(wave_no: int, offset: int, last_wave: int) -> bool:
 ## Global difficulty knob: enemy count, health and damage in every wave and
 ## mode are multiplied by this (0.9 = 10% easier).
 const DIFFICULTY := 0.9
+## Endless mode: levels cost more XP as waves grow (enemy counts rise much
+## faster than the XP a level needs). Flat up to wave 8, then +25% per wave.
+static func endless_xp_mult(wave_no: int) -> float:
+	return 1.0 + 0.25 * maxf(0.0, wave_no - 8.0)
+
+
 ## The wave right after a boss is this much bigger, since the field is empty.
 const AFTER_BOSS_CROWD := 1.4
 const ENDLESS_EASE_FROM := 10
