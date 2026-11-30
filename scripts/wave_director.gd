@@ -66,6 +66,44 @@ func _physics_process(delta: float) -> void:
 		_next_wave()
 
 
+## Chance of each non-fast kind for an effective wave number (stage offset
+## included). Whatever is left over is a fast enemy.
+static func kind_chances(eff: int) -> Dictionary:
+	var K := Enemy.Kind
+	return {
+		K.ELITE: 0.0 if eff < 12 else minf(0.02 + 0.01 * (eff - 12), 0.12),
+		K.CHARGER: 0.0 if eff < 8 else minf(0.04 + 0.01 * (eff - 8), 0.16),
+		K.SPITTER: 0.0 if eff < 5 else minf(0.05 + 0.01 * (eff - 5), 0.18),
+		K.BRUTE: 0.0 if eff < 2 else minf(0.06 + 0.035 * eff, 0.3),
+	}
+
+
+## `roll` in [0, 1). The rarest kinds are checked first.
+static func pick_kind(eff: int, roll: float) -> Enemy.Kind:
+	var chances := kind_chances(eff)
+	var acc := 0.0
+	for k in [Enemy.Kind.ELITE, Enemy.Kind.CHARGER, Enemy.Kind.SPITTER, Enemy.Kind.BRUTE]:
+		acc += chances[k]
+		if roll < acc:
+			return k
+	return Enemy.Kind.FAST
+
+
+## Past wave 10 health and damage grow exponentially so enemies keep up with a
+## hero who has taken every card.
+static func hp_mult(eff: int) -> float:
+	var w := float(eff - 1)
+	return (1.0 + 0.16 * w + 0.01 * w * w) * pow(1.10, maxf(0.0, eff - 10.0))
+
+
+static func dmg_mult(eff: int) -> float:
+	return (1.0 + 0.07 * (eff - 1)) * pow(1.04, maxf(0.0, eff - 10.0))
+
+
+static func speed_mult(eff: int) -> float:
+	return 1.0 + minf(0.025 * (eff - 1), 0.6)
+
+
 func _spawn_cluster(n: int) -> void:
 	# Most clusters come from this wave's main side, the rest from anywhere.
 	var side := _side if randf() < 0.6 else randi() % 4
@@ -76,16 +114,10 @@ func _spawn_cluster(n: int) -> void:
 		1: base = Vector3(SPAWN_EDGE, 0, along)
 		2: base = Vector3(along, 0, SPAWN_EDGE)
 		_: base = Vector3(-SPAWN_EDGE, 0, along)
-	var w := float(wave + wave_offset - 1)
-	var hp_mult := 1.0 + 0.16 * w + 0.01 * w * w
-	var speed_mult := 1.0 + minf(0.025 * w, 0.45)
-	var dmg_mult := 1.0 + 0.07 * w
 	var eff := wave + wave_offset
-	var brute_chance := 0.0 if eff < 2 else minf(0.06 + 0.035 * eff, 0.4)
 	for i in n:
 		var e := Enemy.new()
-		var k := Enemy.Kind.BRUTE if randf() < brute_chance else Enemy.Kind.FAST
-		e.setup(k, hp_mult, speed_mult, dmg_mult)
+		e.setup(pick_kind(eff, randf()), hp_mult(eff), speed_mult(eff), dmg_mult(eff))
 		e.player = player
 		e.gem_parent = gem_parent
 		enemy_parent.add_child(e)

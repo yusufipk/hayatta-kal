@@ -142,10 +142,6 @@ func _refresh() -> void:
 func _draw() -> void:
 	var size_scale := size / Vector2(1600, 900)
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.13, 0.1, 0.08))
-	# Soft vignette of land colours behind each stop.
-	for i in Campaign.count():
-		var c: Color = Campaign.stage(i).sky_horizon
-		draw_circle(POINTS[i] * size_scale, 150 * size_scale.x, Color(c, 0.12))
 	var unlocked := Campaign.unlocked()
 	# Road: solid where travelled, dotted ahead.
 	for i in Campaign.count() - 1:
@@ -159,7 +155,7 @@ func _draw() -> void:
 	for i in Campaign.count():
 		var p: Vector2 = POINTS[i] * size_scale
 		var open := i < unlocked
-		var fill: Color = Campaign.stage(i).sky_horizon if open else Color(0.3, 0.28, 0.26)
+		var fill := Color(0.62, 0.52, 0.34) if open else Color(0.3, 0.28, 0.26)
 		if i == _sel:
 			var pulse := 6.0 + sin(_t * 4.0) * 3.0
 			draw_circle(p, NODE_R + pulse + 4, Color(GOLD, 0.35))

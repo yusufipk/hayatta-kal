@@ -1,6 +1,6 @@
 extends Node
 ## Plays stage 1 with an unkillable, standing hero and random card picks,
-## then checks the win was saved. From the repo root:
+## then checks the win and unlock were saved. From the repo root:
 ##   godot --headless --path . res://tests/stage_flow_test.tscn
 ## Exits with code 1 on failure or after 120 s of game time without a win.
 
@@ -29,8 +29,6 @@ func _process(_delta: float) -> void:
 	if _main._won:
 		_check(Campaign.unlocked() == 2, "stage 2 unlocked")
 		_check(Campaign.is_completed(0), "stage 1 completed")
-		var b := Campaign.hero_build()
-		_check(int(b.get("level", 0)) > 1, "hero build saved with level > 1")
 		_finish()
 	elif _main.elapsed > 120.0:
 		_check(false, "stage 1 not cleared within 120 s (wave %d)" % _main.director.wave)

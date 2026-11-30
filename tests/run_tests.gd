@@ -12,7 +12,8 @@ var _checks := 0
 func _ready() -> void:
 	for t in [
 		"test_campaign_defaults", "test_campaign_complete", "test_campaign_corrupt_save",
-		"test_roll_never_empty", "test_cap_bonus", "test_build_roundtrip", "test_wave_size",
+		"test_roll_never_empty", "test_cap_bonus", "test_wave_size",
+		"test_kind_unlocks", "test_pick_kind_order", "test_late_scaling",
 	]:
 		Campaign.save_path = TEST_SAVE
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
@@ -31,7 +32,6 @@ func check(ok: bool, what: String) -> void:
 
 func test_campaign_defaults() -> void:
 	check(Campaign.unlocked() == 1, "fresh save unlocks stage 1 only")
-	check(Campaign.hero_build().is_empty(), "fresh save has no hero build")
 
 
 func test_campaign_complete() -> void:
@@ -49,10 +49,8 @@ func test_campaign_complete() -> void:
 func test_campaign_corrupt_save() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("campaign", "unlocked", "abc")
-	cfg.set_value("campaign", "hero", 5)
 	cfg.save(TEST_SAVE)
 	check(Campaign.unlocked() == 1, "bad unlocked value falls back to 1")
-	check(Campaign.hero_build().is_empty(), "bad hero value falls back to empty")
 
 
 func test_roll_never_empty() -> void:
@@ -79,25 +77,40 @@ func test_cap_bonus() -> void:
 	check(seen_at_1, "cap bonus lets a capped card be dealt again")
 
 
-func test_build_roundtrip() -> void:
-	var a := Player.new()
-	for id in ["damage", "damage", "multishot", "max_hp", "fire_rate", "might"]:
-		a.apply_upgrade(id)
-	a.level = 7
-	a.xp = 3
-	a.xp_need = 30
-	var b := Player.new()
-	b.load_build(a.get_build())
-	check(is_equal_approx(a.damage, b.damage), "damage restored")
-	check(a.shots == b.shots, "shots restored")
-	check(is_equal_approx(a.fire_interval, b.fire_interval), "fire rate restored")
-	check(b.hp == b.max_hp and b.max_hp == a.max_hp, "health filled to restored max")
-	check(b.level == 7 and b.xp == 3 and b.xp_need == 30, "level and xp restored")
-	check(b.taken == a.taken, "picked cards restored")
-	a.free()
-	b.free()
-
-
 func test_wave_size() -> void:
 	check(WaveDirector.wave_size(1) == 8, "first wave has 8 enemies")
 	check(WaveDirector.wave_size(3) > WaveDirector.wave_size(2), "waves grow")
+
+
+func test_kind_unlocks() -> void:
+	var K := Enemy.Kind
+	for eff in range(1, 80):
+		var c := WaveDirector.kind_chances(eff)
+		var total := 0.0
+		for k in c:
+			total += c[k]
+		check(total <= 0.9, "kind chances at wave %d leave room for fast enemies" % eff)
+	check(WaveDirector.kind_chances(1).values().all(func(v): return v == 0.0), "wave 1 has fast enemies only")
+	check(WaveDirector.kind_chances(4)[K.SPITTER] == 0.0, "no spitters before wave 5")
+	check(WaveDirector.kind_chances(5)[K.SPITTER] > 0.0, "spitters from wave 5")
+	check(WaveDirector.kind_chances(7)[K.CHARGER] == 0.0, "no chargers before wave 8")
+	check(WaveDirector.kind_chances(8)[K.CHARGER] > 0.0, "chargers from wave 8")
+	check(WaveDirector.kind_chances(11)[K.ELITE] == 0.0, "no elites before wave 12")
+	check(WaveDirector.kind_chances(12)[K.ELITE] > 0.0, "elites from wave 12")
+
+
+func test_pick_kind_order() -> void:
+	var K := Enemy.Kind
+	check(WaveDirector.pick_kind(1, 0.0) == K.FAST, "wave 1 always fast")
+	check(WaveDirector.pick_kind(1, 0.999) == K.FAST, "wave 1 always fast (high roll)")
+	check(WaveDirector.pick_kind(30, 0.0) == K.ELITE, "lowest roll picks the rarest kind")
+	check(WaveDirector.pick_kind(30, 0.999) == K.FAST, "highest roll falls through to fast")
+
+
+func test_late_scaling() -> void:
+	check(is_equal_approx(WaveDirector.hp_mult(1), 1.0), "first wave has base hp")
+	for eff in range(2, 80):
+		check(WaveDirector.hp_mult(eff) > WaveDirector.hp_mult(eff - 1), "hp grows each wave (%d)" % eff)
+		check(WaveDirector.dmg_mult(eff) >= WaveDirector.dmg_mult(eff - 1), "damage never shrinks (%d)" % eff)
+	check(WaveDirector.hp_mult(40) > 20.0 * WaveDirector.hp_mult(10), "late enemies far tougher than wave 10")
+	check(WaveDirector.hp_mult(10) < 8.0, "wave 10 stays fair")

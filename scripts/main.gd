@@ -1,21 +1,16 @@
 class_name Main
 extends Node3D
-## Runs one stage of the campaign (Campaign.selected) or endless mode.
+## Runs one stage of the campaign (Campaign.selected) or endless mode. The
+## hero always starts from scratch; only stage progress is saved.
 
 const SAVE_PATH := "user://save.cfg"
 const CAM_OFFSET := Vector3(0, 11.0, 7.0)
 const MAP := "res://scenes/map.tscn"
-## Endless mode lets every card go this many steps past its first-stage cap.
-const ENDLESS_CAP_BONUS := 4
-
 @onready var player: Player = $Player
 @onready var hud: Hud = $HUD
 @onready var director: WaveDirector = $WaveDirector
 @onready var level_up: LevelUpScreen = $LevelUp
 @onready var camera: Camera3D = $Camera3D
-@onready var arena: Arena = $Arena
-@onready var sun: DirectionalLight3D = $Sun
-@onready var world_env: WorldEnvironment = $WorldEnvironment
 
 var elapsed := 0.0
 var best_time := 0.0
@@ -24,7 +19,6 @@ var _choosing := false
 var _autopilot := false
 var _endless := true
 var _stage_index := 0
-var _cap_bonus := ENDLESS_CAP_BONUS
 var _won := false
 var _win_pending := false
 
@@ -65,13 +59,10 @@ func _ready() -> void:
 	if not _endless:
 		_stage_index = clampi(Campaign.selected, 0, Campaign.count() - 1)
 		var s := Campaign.stage(_stage_index)
-		_cap_bonus = s.cap_bonus
 		director.max_waves = s.waves
 		director.wave_offset = s.wave_offset
 		hud.max_waves = s.waves
 		hud.stage_name = "%d. %s" % [_stage_index + 1, s.name]
-		_apply_theme(s)
-		player.load_build(Campaign.hero_build())
 	Audio.music()
 	director.start()
 	_autopilot = Autopilot.enabled()
@@ -81,22 +72,6 @@ func _ready() -> void:
 		Engine.physics_ticks_per_second = 180
 	camera.global_position = player.global_position + CAM_OFFSET
 	camera.look_at(player.global_position + Vector3(0, 0.5, 0))
-
-
-func _apply_theme(s: Dictionary) -> void:
-	var env := world_env.environment.duplicate(true) as Environment
-	env.fog_light_color = s.fog
-	env.fog_density = s.fog_density
-	var sky := env.sky.sky_material.duplicate() as ProceduralSkyMaterial
-	sky.sky_top_color = s.sky_top
-	sky.sky_horizon_color = s.sky_horizon
-	sky.ground_horizon_color = s.sky_horizon
-	env.sky = env.sky.duplicate()
-	env.sky.sky_material = sky
-	world_env.environment = env
-	sun.light_color = s.sun
-	sun.light_energy = s.sun_energy
-	arena.tint_floor(s.floor)
 
 
 func _process(delta: float) -> void:
@@ -129,7 +104,7 @@ func _to_map() -> void:
 func _on_leveled_up() -> void:
 	if _choosing or game_over:
 		return
-	var choices := Upgrades.roll(3, player.taken, _cap_bonus)
+	var choices := Upgrades.roll(3, player.taken)
 	_choosing = true
 	get_tree().paused = true
 	Audio.play("level_up", -3.0, 0.0)
@@ -165,7 +140,6 @@ func _win() -> void:
 	_won = true
 	game_over = true
 	Campaign.complete(_stage_index)
-	Campaign.save_hero_build(player.get_build())
 	Audio.play("level_up", -2.0, 0.0)
 	var last := _stage_index == Campaign.count() - 1
 	if _autopilot:

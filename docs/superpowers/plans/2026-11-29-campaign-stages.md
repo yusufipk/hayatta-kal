@@ -1,5 +1,7 @@
 # Kampanya İskeleti (Aşama 1) Implementation Plan
 
+> **Güncelleme (2026-11-30):** Bu plan uygulandı, sonra geri bildirimle iki karar değişti: bölüm renk temaları ve bölümler arası kahraman taşıma kaldırıldı (kahraman her bölümde sıfırdan başlar). Aşağıdaki `fog/sky/sun/floor` anahtarları, `hero_build`, `save_hero_build`, `get_build`/`load_build` ve `cap_bonus` bölümleri artık kodda yok. Güncel kararlar için `docs/ROADMAP.md`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Oyunu 6 bölümlük, haritadan seçilen, dalga sayısına bağlı bölümlere ayırmak; kahraman gelişimini bölümler arasında taşımak; yükseltme tıkanmasını çözmek.
