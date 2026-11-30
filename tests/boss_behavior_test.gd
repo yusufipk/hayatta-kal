@@ -90,6 +90,14 @@ func _test_boss() -> void:
 	_main._on_upgrade_chosen("damage")
 	_check(not get_tree().paused and _main.player.pending_levels == 0, "picking the bonus card resumes the game")
 	_check(not is_instance_valid(boss) or boss.dying, "boss died")
+	var d: WaveDirector = _main.director
+	d._to_spawn = 0
+	d._next_wave()
+	var base := roundi(WaveDirector.wave_size(d._eff()) * WaveDirector.DIFFICULTY)
+	_check(d._to_spawn == roundi(WaveDirector.wave_size(d._eff()) * WaveDirector.DIFFICULTY * WaveDirector.AFTER_BOSS_CROWD), "the wave after a boss is bigger (%d vs %d)" % [d._to_spawn, base])
+	d._to_spawn = 0
+	d._next_wave()
+	_check(d._to_spawn == roundi(WaveDirector.wave_size(d._eff()) * WaveDirector.DIFFICULTY), "the wave after that is normal again")
 
 
 func _test_splitter() -> void:

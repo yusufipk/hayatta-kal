@@ -31,6 +31,7 @@ var _spawn_t := 0.0
 var _interval := 1.0
 var _side := 0
 var _boss: Enemy
+var _after_boss := false
 
 
 func start() -> void:
@@ -40,7 +41,8 @@ func start() -> void:
 func _next_wave() -> void:
 	wave += 1
 	_wave_t = 0.0
-	_to_spawn += roundi(wave_size(_eff()) * DIFFICULTY)
+	_to_spawn += roundi(wave_size(_eff()) * DIFFICULTY * (AFTER_BOSS_CROWD if _after_boss else 1.0))
+	_after_boss = false
 	_interval = 13.0 / float(_to_spawn)
 	_spawn_t = 0.0
 	_side = randi() % 4
@@ -61,6 +63,8 @@ static func boss_due(wave_no: int, offset: int, last_wave: int) -> bool:
 ## Global difficulty knob: enemy count, health and damage in every wave and
 ## mode are multiplied by this (0.9 = 10% easier).
 const DIFFICULTY := 0.9
+## The wave right after a boss is this much bigger, since the field is empty.
+const AFTER_BOSS_CROWD := 1.4
 const ENDLESS_EASE_FROM := 10
 const ENDLESS_EASE := 0.75
 
@@ -166,6 +170,7 @@ func _spawn_boss() -> void:
 	enemy_parent.add_child(b)
 	b.global_position = _edge_point(_side)
 	_boss = b
+	_after_boss = true
 	boss_spawned.emit(b)
 
 
