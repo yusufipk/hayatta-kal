@@ -392,6 +392,19 @@ func test_floating_text_cap() -> void:
 
 
 func test_endless_ease() -> void:
+	var hero := Player.new()
+	add_child(hero)
+	var hp0 := hero.max_hp
+	var first := hero.add_armor()
+	check(first == "Miğfer" and hero.armor_pieces() == 1 and is_equal_approx(hero.max_hp, hp0 + 15.0), "first armour piece is a helmet and adds health")
+	hero.hp = 100.0
+	hero.max_hp = 1000.0
+	hero.take_damage(100.0)
+	check(is_equal_approx(hero.hp, 6.0), "one armour piece cuts damage by 6%% (%f)" % hero.hp)
+	for i in 20:
+		hero.add_armor()
+	check(hero.armor_pieces() == Player.MAX_ARMOR, "armour pieces are capped")
+	hero.free()
 	check(WaveDirector.arena_widen(29) == 0.0 and WaveDirector.arena_widen(30) == 4.0, "the arena first widens at wave 30")
 	check(WaveDirector.arena_widen(39) == 4.0 and WaveDirector.arena_widen(40) == 8.0, "and again every 10 waves")
 	check(WaveDirector.arena_widen(60) == 12.0 and WaveDirector.arena_widen(200) == 12.0, "up to a limit")

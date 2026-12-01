@@ -87,6 +87,11 @@ func _test_boss() -> void:
 	_check(not _main.hud._boss_box.visible, "boss bar hidden once the boss is dead")
 	_check(_main.player.hp == _main.player.max_hp, "killing a boss in endless mode heals the hero fully")
 	_check(_main._choosing and _main.level_up._root.visible, "the boss offers a bonus card")
+	var dropped := false
+	for g in _main.get_node("Gems").get_children():
+		if g is Gem and g.armor:
+			dropped = true
+	_check(dropped, "the boss drops an armour piece")
 	_main._on_upgrade_chosen("damage")
 	_check(not get_tree().paused and _main.player.pending_levels == 0, "picking the bonus card resumes the game")
 	_check(not is_instance_valid(boss) or boss.dying, "boss died")

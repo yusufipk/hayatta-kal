@@ -228,13 +228,13 @@ func _on_boss_spawned(boss: Boss) -> void:
 	hud.show_boss(boss.title, boss.hp, boss.max_hp)
 	boss.health_changed.connect(hud.set_boss_hp)
 	boss.defeated.connect(hud.hide_boss)
-	boss.defeated.connect(_on_boss_defeated)
+	boss.defeated.connect(func() -> void: _on_boss_defeated(boss.global_position))
 	boss.slammed.connect(func() -> void: shake(0.3))
 
 
 ## In endless mode killing a boss heals the hero fully
 ## and offers a bonus card (a stage's boss ends the stage, so a card is moot).
-func _on_boss_defeated() -> void:
+func _on_boss_defeated(at := Vector3.ZERO) -> void:
 	if game_over:
 		return
 	if not _endless:
@@ -242,7 +242,11 @@ func _on_boss_defeated() -> void:
 		return
 	player.hp = player.max_hp
 	player.health_changed.emit(player.hp, player.max_hp)
-	hud.show_message("BOSS YENİLDİ!\nTam can + bonus kart")
+	hud.show_message("BOSS YENİLDİ!\nTam can + bonus kart + zırh parçası")
+	var piece := Gem.new()
+	piece.armor = true
+	$Gems.add_child(piece)
+	piece.global_position = Vector3(at.x, 0, at.z)
 	if not _choosing:
 		_card_heading = "Boss ödülü! Bir güç seç"
 	player.pending_levels += 1

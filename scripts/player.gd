@@ -156,9 +156,35 @@ func blade_count() -> int:
 	return _orbit.blades if _orbit else 0
 
 
+## Armour pieces dropped by endless-mode bosses. Each cuts damage taken by 6%
+## and adds 15 health; MAX_ARMOR pieces count (later ones only heal).
+const MAX_ARMOR := 8
+const ARMOR_NAMES := ["Miğfer", "Göğüslük", "Eldiven", "Çizme", "Omuzluk", "Kolluk", "Dizlik", "Kalkan"]
+
+
+func armor_pieces() -> int:
+	return int(taken.get("armor", 0))
+
+
+## Picks up the next armour piece; returns its name.
+func add_armor() -> String:
+	var n := armor_pieces()
+	if n >= MAX_ARMOR:
+		hp = minf(hp + 15.0, max_hp)
+		health_changed.emit(hp, max_hp)
+		return "Zırh parçası"
+	taken["armor"] = n + 1
+	max_hp += 15.0
+	hp += 15.0
+	health_changed.emit(hp, max_hp)
+	stats_changed.emit()
+	return ARMOR_NAMES[n]
+
+
 func take_damage(amount: float) -> void:
 	if dead:
 		return
+	amount *= pow(0.94, armor_pieces())
 	hp = maxf(hp - amount, 0.0)
 	if _hurt_flash_cd <= 0.0:
 		_hurt_flash_cd = 0.25

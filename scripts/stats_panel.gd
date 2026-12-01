@@ -16,6 +16,7 @@ const ROWS := [
 	{"id": "magnet", "name": "Toplama", "core": false},
 	{"id": "explosive", "name": "Patlama", "core": false},
 	{"id": "orbit", "name": "Bıçaklar", "core": false},
+	{"id": "armor", "name": "Zırh", "core": false, "icon": "res://assets/icons/max_hp.png"},
 ]
 const PIP_ON := Color(1, 0.85, 0.45)
 const PIP_OFF := Color(1, 1, 1, 0.18)
@@ -50,9 +51,9 @@ func _build_row(def: Dictionary) -> Control:
 	row.add_theme_constant_override("separation", 8)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var icon := TextureRect.new()
-	var card := Upgrades.card(def.id)
-	if ResourceLoader.exists(card.icon):
-		icon.texture = load(card.icon)
+	var icon_path: String = def.get("icon", Upgrades.card(def.id).get("icon", ""))
+	if ResourceLoader.exists(icon_path):
+		icon.texture = load(icon_path)
 	icon.custom_minimum_size = Vector2(26, 26)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -90,7 +91,7 @@ func refresh() -> void:
 		r.box.visible = r.core or level > 0
 		(r.value as Label).text = text
 		if r.level != level:
-			_rebuild_pips(r.pips, level, Upgrades.cap(Upgrades.card(id), 0))
+			_rebuild_pips(r.pips, level, Player.MAX_ARMOR if id == "armor" else Upgrades.cap(Upgrades.card(id), 0))
 		if r.level != -1 and (r.text != text or r.level != level):
 			_flash(r.box)
 		r.text = text
@@ -111,6 +112,7 @@ func value_text(id: String) -> String:
 		"magnet": return _num(p.pickup_radius)
 		"explosive": return _num(p.blast)
 		"orbit": return "%d" % p.blade_count()
+		"armor": return "-%d%%" % roundi((1.0 - pow(0.94, p.armor_pieces())) * 100.0)
 	return ""
 
 
