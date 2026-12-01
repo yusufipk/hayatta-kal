@@ -237,7 +237,7 @@ func apply_upgrade(id: String) -> void:
 		"pierce":
 			pierce += 1
 		"crit":
-			crit_chance = minf(crit_chance + 0.10, 0.5)
+			crit_chance = minf(crit_chance + 0.10, 0.8)
 		"regen":
 			regen += 1.0
 		"magnet":

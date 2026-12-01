@@ -144,7 +144,7 @@ func test_every_card_applies() -> void:
 	var p := Player.new()
 	for i in 8:
 		p.apply_upgrade("crit")
-	check(is_equal_approx(p.crit_chance, 0.5), "crit chance is capped at 50%")
+	check(is_equal_approx(p.crit_chance, 0.8), "crit chance is capped at 80%")
 	p.apply_upgrade("pierce")
 	p.apply_upgrade("regen")
 	p.apply_upgrade("explosive")
@@ -395,7 +395,7 @@ func test_endless_ease() -> void:
 	check(WaveDirector.arena_widen(29) == 0.0 and WaveDirector.arena_widen(30) == 4.0, "the arena first widens at wave 30")
 	check(WaveDirector.arena_widen(39) == 4.0 and WaveDirector.arena_widen(40) == 8.0, "and again every 10 waves")
 	check(WaveDirector.arena_widen(60) == 12.0 and WaveDirector.arena_widen(200) == 12.0, "up to a limit")
-	check(Upgrades.card("damage").max == 12 and Upgrades.card("fire_rate").max == 10 and Upgrades.card("move_speed").max == 6 and Upgrades.card("multishot").max == 6, "higher card caps")
+	check(Upgrades.card("damage").max == 15 and Upgrades.card("fire_rate").max == 13 and Upgrades.card("move_speed").max == 9 and Upgrades.card("multishot").max == 9, "higher card caps")
 	var saved := Settings.difficulty
 	Settings.difficulty = 0
 	check(Main.best_key(0) != Main.best_key(1), "each difficulty has its own best-time key")
