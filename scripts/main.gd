@@ -5,7 +5,7 @@ extends Node3D
 ## Only stage progress is saved (boss bonuses derive from it).
 
 const SAVE_PATH := "user://save.cfg"
-const CAM_OFFSET := Vector3(0, 11.0, 7.0)
+const CAM_OFFSET := Vector3(0, 11.55, 7.35)
 const MAP := "res://scenes/map.tscn"
 @onready var player: Player = $Player
 @onready var hud: Hud = $HUD
@@ -81,6 +81,12 @@ func _ready() -> void:
 	director.stage_cleared.connect(_on_stage_cleared)
 	if _endless:
 		director.wave_started.connect(func(n: int) -> void:
+			var w := WaveDirector.arena_widen(n)
+			if w > $Arena.widen:
+				$Arena.widen_to(w)
+				director.side_extra = w
+				hud.show_message("Dalga %d
+Arena genişledi!" % n)
 			var m := WaveDirector.endless_xp_mult(n)
 			if m == player.xp_mult:
 				return

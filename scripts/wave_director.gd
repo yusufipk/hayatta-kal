@@ -34,6 +34,8 @@ var _side := 0
 var difficulty := 0.8
 ## Per-kind factors on spawn chances (Enemy.Kind -> float); set per stage.
 var kind_weights := {}
+## The arena is wider by this much on each side (endless mode, from wave 30).
+var side_extra := 0.0
 var _boss: Enemy
 var _after_boss := false
 
@@ -80,6 +82,14 @@ const ENDLESS_EASE := 0.45
 
 ## The difficulty level used for counts, strength and enemy kinds. Campaign
 ## stages use the effective wave as is.
+## Extra half-width of the endless arena: 4 units at wave 30, then 4 more every
+## 10 waves, up to 12.
+static func arena_widen(wave_no: int) -> float:
+	if wave_no < 30:
+		return 0.0
+	return minf(4.0 * (1 + (wave_no - 30) / 10), 12.0)
+
+
 static func eased(eff: int, endless: bool) -> int:
 	if not endless or eff <= ENDLESS_EASE_FROM:
 		return eff
@@ -169,12 +179,14 @@ static func speed_mult(eff: int) -> float:
 
 
 func _edge_point(side: int) -> Vector3:
-	var along := randf_range(-SPAWN_EDGE + 4, SPAWN_EDGE - 4)
+	var wide := SPAWN_EDGE + side_extra
+	var along_x := randf_range(-wide + 4, wide - 4)
+	var along_z := randf_range(-SPAWN_EDGE + 4, SPAWN_EDGE - 4)
 	match side:
-		0: return Vector3(along, 0, -SPAWN_EDGE)
-		1: return Vector3(SPAWN_EDGE, 0, along)
-		2: return Vector3(along, 0, SPAWN_EDGE)
-		_: return Vector3(-SPAWN_EDGE, 0, along)
+		0: return Vector3(along_x, 0, -SPAWN_EDGE)
+		1: return Vector3(wide, 0, along_z)
+		2: return Vector3(along_x, 0, SPAWN_EDGE)
+		_: return Vector3(-wide, 0, along_z)
 
 
 ## One number for how strong the current enemies are: the XP an average enemy

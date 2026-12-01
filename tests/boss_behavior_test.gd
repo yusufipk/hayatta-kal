@@ -21,6 +21,7 @@ func _ready() -> void:
 	_main.player.hp = 1e9
 	await _test_boss()
 	await _test_splitter()
+	_test_arena_widen()
 	print("boss behavior: %s" % ("FAILED" if _failed else "ok"))
 	get_tree().quit(1 if _failed else 0)
 
@@ -115,3 +116,19 @@ func _test_splitter() -> void:
 	await _wait(0.3)
 	_check(_count(Enemy.Kind.MINI) == 2, "a dying splitter leaves exactly two minis (%d)" % _count(Enemy.Kind.MINI))
 	_check(get_tree().get_nodes_in_group(&"gems").size() > 0, "splitter still drops a gem")
+
+
+func _test_arena_widen() -> void:
+	var arena: Arena = _main.get_node("Arena")
+	var xs := arena._side_bounds.map(func(b): return absf(b.position.x))
+	var props := arena._side_props.size()
+	var before := get_tree().get_nodes_in_group(&"enemies").size()
+	arena.widen_to(4.0)
+	var after := arena._side_bounds.map(func(b): return absf(b.position.x))
+	_check(after[0] == xs[0] + 4.0 and after[1] == xs[1] + 4.0, "widening moves both side walls out by 4")
+	_check(arena.widen == 4.0, "the arena remembers how wide it is")
+	arena.widen_to(2.0)
+	_check(arena.widen == 4.0, "the arena never narrows")
+	arena.widen_to(100.0)
+	_check(arena.widen == Arena.MAX_WIDEN, "widening stops at the limit")
+	_check(props > 0 and before >= 0, "side props exist")
