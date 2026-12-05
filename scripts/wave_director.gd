@@ -31,7 +31,7 @@ var _spawn_t := 0.0
 var _interval := 1.0
 var _side := 0
 ## Enemy count, health and damage multiplier (Settings difficulty; Main sets it).
-var difficulty := 0.8
+var difficulty := 0.85
 ## Per-kind factors on spawn chances (Enemy.Kind -> float); set per stage.
 var kind_weights := {}
 ## The arena is wider by this much on each side (endless mode, from wave 30).
