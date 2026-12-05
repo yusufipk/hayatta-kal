@@ -72,8 +72,8 @@ func test_cap_bonus() -> void:
 	var seen_at_0 := false
 	var seen_at_1 := false
 	for i in 50:
-		seen_at_0 = seen_at_0 or "fire_rate" in ids.call(Upgrades.roll(3, taken, 0))
-		seen_at_1 = seen_at_1 or "fire_rate" in ids.call(Upgrades.roll(3, taken, 1))
+		seen_at_0 = seen_at_0 or "damage" in ids.call(Upgrades.roll(3, taken, 0))
+		seen_at_1 = seen_at_1 or "damage" in ids.call(Upgrades.roll(3, taken, 1))
 	check(not seen_at_0, "capped card is not dealt without bonus")
 	check(seen_at_1, "cap bonus lets a capped card be dealt again")
 
@@ -392,6 +392,23 @@ func test_floating_text_cap() -> void:
 
 
 func test_endless_ease() -> void:
+	var K := Enemy.Kind
+	check(WaveDirector.late_tier(49, true) == 0 and WaveDirector.late_tier(50, true) == 1 and WaveDirector.late_tier(60, true) == 2, "late tiers start at wave 50, one more every 10")
+	check(WaveDirector.late_tier(80, false) == 0, "campaign stages have no late tiers")
+	var early := WaveDirector.kind_mix(28, {}, 0)
+	check(early[K.FAST] > 0.0 and not early.has(K.TITAN), "before wave 50 fast enemies spawn and there are no titans")
+	var t1 := WaveDirector.kind_mix(28, {}, 1)
+	check(t1[K.FAST] == 0.0 and t1[K.TITAN] > 0.0 and t1[K.SPITTER] > 0.0, "tier 1 drops fast enemies and adds titans")
+	var t2 := WaveDirector.kind_mix(30, {}, 2)
+	check(t2[K.FAST] == 0.0 and t2[K.SPITTER] == 0.0 and t2[K.SPLITTER] > 0.0, "tier 2 also drops spitters")
+	for tier in range(1, 8):
+		var m := WaveDirector.kind_mix(35, {}, tier)
+		var total := 0.0
+		for k in m:
+			total += m[k]
+		check(is_equal_approx(total, 1.0), "tier %d mix sums to 1" % tier)
+		check(m[K.ELITE] > 0.0 and m[K.TITAN] > 0.0, "tier %d keeps elites and titans" % tier)
+	check(WaveDirector.pick_kind(28, 0.0, {}, 1) == K.TITAN and WaveDirector.pick_kind(28, 0.9999, {}, 1) != K.FAST, "late picks never return a fast enemy")
 	var hero := Player.new()
 	add_child(hero)
 	var hp0 := hero.max_hp
@@ -408,7 +425,7 @@ func test_endless_ease() -> void:
 	check(WaveDirector.arena_widen(29) == 0.0 and WaveDirector.arena_widen(30) == 4.0, "the arena first widens at wave 30")
 	check(WaveDirector.arena_widen(39) == 4.0 and WaveDirector.arena_widen(40) == 8.0, "and again every 10 waves")
 	check(WaveDirector.arena_widen(60) == 12.0 and WaveDirector.arena_widen(200) == 12.0, "up to a limit")
-	check(Upgrades.card("damage").max == 15 and Upgrades.card("fire_rate").max == 13 and Upgrades.card("move_speed").max == 9 and Upgrades.card("multishot").max == 9, "higher card caps")
+	check(Upgrades.card("damage").max == 18 and Upgrades.card("fire_rate").max == 11 and Upgrades.card("move_speed").max == 3 and Upgrades.card("multishot").max == 9 and Upgrades.card("pierce").max == 9, "tuned card caps")
 	var saved := Settings.difficulty
 	Settings.difficulty = 0
 	check(Main.best_key(0) != Main.best_key(1), "each difficulty has its own best-time key")

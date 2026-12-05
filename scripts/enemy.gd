@@ -4,7 +4,7 @@ extends CharacterBody3D
 ## behaviour. Spitter, charger and elite reuse the fast and brute models with a
 ## colour tint and a different size.
 
-enum Kind { FAST, BRUTE, SPITTER, CHARGER, ELITE, SPLITTER, MINI, BOSS }
+enum Kind { FAST, BRUTE, SPITTER, CHARGER, ELITE, SPLITTER, MINI, BOSS, TITAN }
 
 const STATS := {
 	Kind.FAST: {"hp": 14.0, "speed": 4.6, "dps": 10.0, "xp": 1, "radius": 0.4, "height": 1.55,
@@ -29,6 +29,9 @@ const STATS := {
 	# See Boss; the tint is set per stage.
 	Kind.BOSS: {"hp": 1400.0, "speed": 3.0, "dps": 45.0, "xp": 60, "radius": 1.6, "height": 5.5,
 		"model": "res://assets/models/brute.glb", "tint": Color.WHITE, "color": Color(0.4, 0.2, 0.5)},
+	# Late endless mode (wave 50+): replaces the weakest kinds.
+	Kind.TITAN: {"hp": 520.0, "speed": 2.3, "dps": 55.0, "xp": 35, "radius": 1.25, "height": 4.0,
+		"model": "res://assets/models/brute.glb", "tint": Color(0.95, 0.25, 0.3), "color": Color(0.8, 0.15, 0.2)},
 }
 
 const SPITTER_NEAR := 5.5
@@ -240,7 +243,7 @@ func _knock_force() -> float:
 			return 6.0
 		Kind.CHARGER:
 			return 0.0 if _charge == Charge.DASH else 1.5
-		Kind.ELITE, Kind.BOSS:
+		Kind.ELITE, Kind.BOSS, Kind.TITAN:
 			return 0.0
 		_:
 			return 1.5
@@ -250,7 +253,7 @@ func _die() -> void:
 	dying = true
 	if kind != Kind.MINI:
 		kills += 1
-	Audio.play("brute_die" if kind in [Kind.BRUTE, Kind.ELITE, Kind.BOSS] else "enemy_die", -4.0, 0.1)
+	Audio.play("brute_die" if kind in [Kind.BRUTE, Kind.ELITE, Kind.BOSS, Kind.TITAN] else "enemy_die", -4.0, 0.1)
 	remove_from_group(&"enemies")
 	Fx.burst(get_parent(), global_position + Vector3(0, 0.9, 0), (STATS[kind].color as Color).lightened(0.3),
 		24 if kind == Kind.BOSS else 10, 5.0, 0.16, 0.5)

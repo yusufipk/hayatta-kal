@@ -47,7 +47,10 @@ func start() -> void:
 func _next_wave() -> void:
 	wave += 1
 	_wave_t = 0.0
-	_to_spawn += roundi(wave_size(_eff()) * difficulty * (AFTER_BOSS_CROWD if _after_boss else 1.0))
+	var count := wave_size(_eff()) * difficulty * (AFTER_BOSS_CROWD if _after_boss else 1.0)
+	if _tier() > 0:
+		count *= LATE_COUNT
+	_to_spawn += roundi(count)
 	_after_boss = false
 	_interval = 13.0 / float(_to_spawn)
 	_spawn_t = 0.0
@@ -126,6 +129,49 @@ func _physics_process(delta: float) -> void:
 		_next_wave()
 
 
+## Late endless mode (wave 50 and on): every 10 waves the weakest enemy kind
+## stops spawning, TITANs join, and there are fewer but tougher enemies (less
+## to draw and simulate).
+const LATE_FROM := 50
+const LATE_STEP := 10
+const LATE_COUNT := 0.7
+const LATE_HP := 1.3
+const WEAK_ORDER := [Enemy.Kind.FAST, Enemy.Kind.SPITTER, Enemy.Kind.SPLITTER, Enemy.Kind.CHARGER, Enemy.Kind.BRUTE]
+
+
+## 0 before wave 50 (and in campaign stages), then 1 for waves 50-59, 2 for 60-69...
+static func late_tier(wave_no: int, endless: bool) -> int:
+	if not endless or wave_no < LATE_FROM:
+		return 0
+	return 1 + (wave_no - LATE_FROM) / LATE_STEP
+
+
+func _tier() -> int:
+	return late_tier(wave, max_waves == 0)
+
+
+## Full spawn distribution (sums to 1, FAST included) for a wave. From tier 1 the
+## weakest `tier` kinds are removed and TITANs are added; their share goes to
+## the stronger kinds.
+static func kind_mix(eff: int, weights := {}, tier := 0) -> Dictionary:
+	var mix := kind_chances(eff, weights)
+	var rest := 1.0
+	for k in mix:
+		rest -= mix[k]
+	mix[Enemy.Kind.FAST] = maxf(rest, 0.0)
+	if tier <= 0:
+		return mix
+	mix[Enemy.Kind.TITAN] = minf(0.12 + 0.03 * (tier - 1), 0.4)
+	for i in mini(tier, WEAK_ORDER.size()):
+		mix[WEAK_ORDER[i]] = 0.0
+	var sum := 0.0
+	for k in mix:
+		sum += mix[k]
+	for k in mix:
+		mix[k] /= sum
+	return mix
+
+
 ## Weighted chances never take more than this share; the rest is fast enemies.
 const MAX_SPECIAL := 0.85
 
@@ -153,7 +199,16 @@ static func kind_chances(eff: int, weights := {}) -> Dictionary:
 
 
 ## `roll` in [0, 1). The rarest kinds are checked first.
-static func pick_kind(eff: int, roll: float, weights := {}) -> Enemy.Kind:
+static func pick_kind(eff: int, roll: float, weights := {}, tier := 0) -> Enemy.Kind:
+	if tier > 0:
+		var mix := kind_mix(eff, weights, tier)
+		var acc2 := 0.0
+		for k in [Enemy.Kind.TITAN, Enemy.Kind.ELITE, Enemy.Kind.CHARGER, Enemy.Kind.SPLITTER, Enemy.Kind.SPITTER, Enemy.Kind.BRUTE, Enemy.Kind.FAST]:
+			acc2 += mix.get(k, 0.0)
+			if roll < acc2:
+				return k
+		# Rounding: the strongest remaining kind.
+		return Enemy.Kind.TITAN
 	var chances := kind_chances(eff, weights)
 	var acc := 0.0
 	for k in [Enemy.Kind.ELITE, Enemy.Kind.CHARGER, Enemy.Kind.SPLITTER, Enemy.Kind.SPITTER, Enemy.Kind.BRUTE]:
@@ -193,14 +248,12 @@ func _edge_point(side: int) -> Vector3:
 ## of this wave is worth, scaled by their health and damage.
 func enemy_power() -> float:
 	var eff := _eff()
-	var chances := kind_chances(eff, kind_weights)
-	var rest := 1.0
+	var mix := kind_mix(eff, kind_weights, _tier())
 	var avg := 0.0
-	for k in chances:
-		rest -= chances[k]
-		avg += chances[k] * float(Enemy.STATS[k].xp)
-	avg += rest * float(Enemy.STATS[Enemy.Kind.FAST].xp)
-	return avg * sqrt(hp_mult(eff) * difficulty * dmg_mult(eff) * difficulty)
+	for k in mix:
+		avg += mix[k] * float(Enemy.STATS[k].xp)
+	var hp := hp_mult(eff) * difficulty * (LATE_HP if _tier() > 0 else 1.0)
+	return avg * sqrt(hp * dmg_mult(eff) * difficulty)
 
 
 func _boss_alive() -> bool:
@@ -228,7 +281,7 @@ func _spawn_cluster(n: int) -> void:
 	var eff := _eff()
 	for i in n:
 		var e := Enemy.new()
-		e.setup(pick_kind(eff, randf(), kind_weights), hp_mult(eff) * difficulty, speed_mult(eff), dmg_mult(eff) * difficulty)
+		e.setup(pick_kind(eff, randf(), kind_weights, _tier()), hp_mult(eff) * difficulty * (LATE_HP if _tier() > 0 else 1.0), speed_mult(eff), dmg_mult(eff) * difficulty)
 		e.player = player
 		e.gem_parent = gem_parent
 		enemy_parent.add_child(e)

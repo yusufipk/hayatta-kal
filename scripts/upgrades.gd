@@ -4,12 +4,12 @@ extends RefCounted
 ## `max` is the cap in the first stage; each later stage adds `step` more.
 
 const POOL := [
-	{"id": "fire_rate", "title": "Seri Atış", "desc": "Ateş hızı %20 artar", "icon": "res://assets/icons/fire_rate.png", "max": 13, "step": 2},
-	{"id": "damage", "title": "Keskin Uç", "desc": "Hasar %25 artar", "icon": "res://assets/icons/damage.png", "max": 15, "step": 2},
-	{"id": "move_speed", "title": "Kanatlı Çizme", "desc": "Hareket hızı %12 artar", "icon": "res://assets/icons/move_speed.png", "max": 9, "step": 1},
+	{"id": "fire_rate", "title": "Seri Atış", "desc": "Ateş hızı %20 artar", "icon": "res://assets/icons/fire_rate.png", "max": 11, "step": 0},
+	{"id": "damage", "title": "Keskin Uç", "desc": "Hasar %25 artar", "icon": "res://assets/icons/damage.png", "max": 18, "step": 2},
+	{"id": "move_speed", "title": "Kanatlı Çizme", "desc": "Hareket hızı %12 artar", "icon": "res://assets/icons/move_speed.png", "max": 3, "step": 0},
 	{"id": "max_hp", "title": "Demir Yürek", "desc": "Azami can +25, 40 can yeniler", "icon": "res://assets/icons/max_hp.png", "max": 11, "step": 2},
 	{"id": "multishot", "title": "Yelpaze Atış", "desc": "+1 ok, yelpaze şeklinde", "icon": "res://assets/icons/multishot.png", "max": 9, "step": 1},
-	{"id": "pierce", "title": "Delen Ok", "desc": "Oklar bir düşman daha deler", "icon": "res://assets/icons/pierce.png", "max": 6, "step": 1},
+	{"id": "pierce", "title": "Delen Ok", "desc": "Oklar bir düşman daha deler", "icon": "res://assets/icons/pierce.png", "max": 9, "step": 1},
 	{"id": "crit", "title": "Keskin Göz", "desc": "%10 kritik şansı, kritik vuruş 2 kat hasar", "icon": "res://assets/icons/crit.png", "max": 8, "step": 1},
 	{"id": "regen", "title": "Şifalı Ruh", "desc": "Saniyede 1 can yeniler", "icon": "res://assets/icons/regen.png", "max": 8, "step": 1},
 	{"id": "magnet", "title": "Mıknatıs", "desc": "Toplama alanı %30 artar", "icon": "res://assets/icons/magnet.png", "max": 7, "step": 1},
