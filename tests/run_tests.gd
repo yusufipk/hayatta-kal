@@ -393,10 +393,10 @@ func test_floating_text_cap() -> void:
 
 func test_endless_ease() -> void:
 	var K := Enemy.Kind
-	check(WaveDirector.late_tier(49, true) == 0 and WaveDirector.late_tier(50, true) == 1 and WaveDirector.late_tier(60, true) == 2, "late tiers start at wave 50, one more every 10")
+	check(WaveDirector.late_tier(39, true) == 0 and WaveDirector.late_tier(40, true) == 1 and WaveDirector.late_tier(50, true) == 2, "late tiers start at wave 40, one more every 10")
 	check(WaveDirector.late_tier(80, false) == 0, "campaign stages have no late tiers")
 	var early := WaveDirector.kind_mix(28, {}, 0)
-	check(early[K.FAST] > 0.0 and not early.has(K.TITAN), "before wave 50 fast enemies spawn and there are no titans")
+	check(early[K.FAST] > 0.0 and not early.has(K.TITAN), "before wave 40 fast enemies spawn and there are no titans")
 	var t1 := WaveDirector.kind_mix(28, {}, 1)
 	check(t1[K.FAST] == 0.0 and t1[K.TITAN] > 0.0 and t1[K.SPITTER] > 0.0, "tier 1 drops fast enemies and adds titans")
 	var t2 := WaveDirector.kind_mix(30, {}, 2)
@@ -425,12 +425,12 @@ func test_endless_ease() -> void:
 	check(WaveDirector.arena_widen(29) == 0.0 and WaveDirector.arena_widen(30) == 4.0, "the arena first widens at wave 30")
 	check(WaveDirector.arena_widen(39) == 4.0 and WaveDirector.arena_widen(40) == 8.0, "and again every 10 waves")
 	check(WaveDirector.arena_widen(60) == 12.0 and WaveDirector.arena_widen(200) == 12.0, "up to a limit")
-	check(Upgrades.card("damage").max == 18 and Upgrades.card("fire_rate").max == 11 and Upgrades.card("move_speed").max == 3 and Upgrades.card("multishot").max == 9 and Upgrades.card("pierce").max == 9, "tuned card caps")
+	check(Upgrades.card("damage").max == 18 and Upgrades.card("fire_rate").max == 10 and Upgrades.card("move_speed").max == 3 and Upgrades.card("multishot").max == 9 and Upgrades.card("pierce").max == 9, "tuned card caps")
 	var saved := Settings.difficulty
 	Settings.difficulty = 0
 	check(Main.best_key(0) != Main.best_key(1), "each difficulty has its own best-time key")
 	Settings.difficulty = saved
-	check(WaveDirector.ENEMY_BOOST > 1.0 and WaveDirector.ENEMY_BOOST <= 1.1, "enemies get a small flat boost")
+	check(WaveDirector.ENEMY_BOOST > 1.0 and WaveDirector.COUNT_SCALE < 1.0, "fewer, tougher enemies")
 	check(Settings.DIFFICULTIES.size() == 4 and Settings.DIFFICULTIES[Settings.DEFAULT_DIFFICULTY].name == "Zor", "four levels, Zor by default")
 	var last := -1.0
 	for d in Settings.DIFFICULTIES:

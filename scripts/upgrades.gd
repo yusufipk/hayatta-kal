@@ -4,7 +4,7 @@ extends RefCounted
 ## `max` is the cap in the first stage; each later stage adds `step` more.
 
 const POOL := [
-	{"id": "fire_rate", "title": "Seri Atış", "desc": "Ateş hızı %20 artar", "icon": "res://assets/icons/fire_rate.png", "max": 11, "step": 0},
+	{"id": "fire_rate", "title": "Seri Atış", "desc": "Ateş hızı %20 artar", "icon": "res://assets/icons/fire_rate.png", "max": 10, "step": 0},
 	{"id": "damage", "title": "Keskin Uç", "desc": "Hasar %25 artar", "icon": "res://assets/icons/damage.png", "max": 18, "step": 2},
 	{"id": "move_speed", "title": "Kanatlı Çizme", "desc": "Hareket hızı %12 artar", "icon": "res://assets/icons/move_speed.png", "max": 3, "step": 0},
 	{"id": "max_hp", "title": "Demir Yürek", "desc": "Azami can +25, 40 can yeniler", "icon": "res://assets/icons/max_hp.png", "max": 11, "step": 2},

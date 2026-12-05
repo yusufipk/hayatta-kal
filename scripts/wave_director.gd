@@ -9,7 +9,7 @@ signal stage_cleared
 signal boss_spawned(boss: Boss)
 
 const WAVE_TIME := 20.0
-const MAX_ALIVE := 150
+const MAX_ALIVE := 110
 const SPAWN_EDGE := 27.0
 
 var player: Player
@@ -47,7 +47,7 @@ func start() -> void:
 func _next_wave() -> void:
 	wave += 1
 	_wave_t = 0.0
-	var count := wave_size(_eff()) * difficulty * (AFTER_BOSS_CROWD if _after_boss else 1.0)
+	var count := wave_size(_eff()) * difficulty * COUNT_SCALE * (AFTER_BOSS_CROWD if _after_boss else 1.0)
 	if _tier() > 0:
 		count *= LATE_COUNT
 	_to_spawn += roundi(count)
@@ -131,16 +131,19 @@ func _physics_process(delta: float) -> void:
 
 ## Every enemy's health and damage (bosses too) is this much higher than the
 ## curves say, on every difficulty level.
-const ENEMY_BOOST := 1.05
+const ENEMY_BOOST := 1.15
+## Fewer but tougher enemies on every wave (fewer nodes to simulate and draw):
+## the count is scaled by this, ENEMY_BOOST makes up for it.
+const COUNT_SCALE := 0.85
 
 
-## Late endless mode (wave 50 and on): every 10 waves the weakest enemy kind
+## Late endless mode (wave 40 and on): every 10 waves the weakest enemy kind
 ## stops spawning, TITANs join, and there are fewer but tougher enemies (less
 ## to draw and simulate).
-const LATE_FROM := 50
+const LATE_FROM := 40
 const LATE_STEP := 10
-const LATE_COUNT := 0.7
-const LATE_HP := 1.3
+const LATE_COUNT := 0.55
+const LATE_HP := 1.7
 const WEAK_ORDER := [Enemy.Kind.FAST, Enemy.Kind.SPITTER, Enemy.Kind.SPLITTER, Enemy.Kind.CHARGER, Enemy.Kind.BRUTE]
 
 
