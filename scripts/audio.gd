@@ -20,18 +20,33 @@ var _music_tween: Tween
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_ensure_bus(&"Music")
+	_ensure_bus(&"SFX")
 	for i in VOICES:
 		var p := AudioStreamPlayer.new()
+		p.bus = &"SFX"
 		add_child(p)
 		_players.append(p)
 	_music = AudioStreamPlayer.new()
 	_music.volume_db = -80.0
+	_music.bus = &"Music"
 	add_child(_music)
 	if ResourceLoader.exists(MUSIC_PATH):
 		var s: AudioStream = load(MUSIC_PATH)
 		if s is AudioStreamOggVorbis:
 			(s as AudioStreamOggVorbis).loop = true
 		_music.stream = s
+	Settings.load_all()
+
+
+## Creates a bus feeding Master; the volume sliders in Settings drive these.
+func _ensure_bus(bus_name: StringName) -> void:
+	if AudioServer.get_bus_index(bus_name) != -1:
+		return
+	AudioServer.add_bus()
+	var i := AudioServer.bus_count - 1
+	AudioServer.set_bus_name(i, bus_name)
+	AudioServer.set_bus_send(i, &"Master")
 
 
 func play(name: String, volume_db := 0.0, pitch_jitter := 0.06) -> void:

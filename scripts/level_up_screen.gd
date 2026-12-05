@@ -4,9 +4,12 @@ extends CanvasLayer
 
 signal chosen(id: String)
 
+const DEFAULT_TITLE := "Seviye atladın! Bir güç seç"
+
 var _root: Control
 var _row: HBoxContainer
 var _choices: Array = []
+var _title: Label
 
 
 func _ready() -> void:
@@ -24,7 +27,8 @@ func _ready() -> void:
 	box.add_theme_constant_override("separation", 28)
 	_root.add_child(box)
 	var title := Label.new()
-	title.text = "Seviye atladın! Bir güç seç"
+	_title = title
+	title.text = DEFAULT_TITLE
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 42)
 	title.add_theme_color_override("font_color", Color(0.6, 0.95, 1.0))
@@ -37,8 +41,9 @@ func _ready() -> void:
 	box.add_child(_row)
 
 
-func open(choices: Array) -> void:
+func open(choices: Array, heading := DEFAULT_TITLE) -> void:
 	_choices = choices
+	_title.text = heading
 	for c in _row.get_children():
 		c.queue_free()
 	for i in choices.size():

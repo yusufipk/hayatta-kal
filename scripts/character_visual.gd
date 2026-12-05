@@ -6,6 +6,8 @@ extends Node3D
 var model_path := ""
 var target_height := 1.8
 var placeholder_color := Color(0.5, 0.5, 0.5)
+## Multiplies the model's albedo so one GLB can serve several enemy kinds.
+var tint := Color.WHITE
 ## Extra GLBs whose animations share this model's skeleton; merged by name.
 var extra_anim_paths: Array[String] = []
 
@@ -16,6 +18,8 @@ var _idle_anim := ""
 var _current := ""
 
 static var _flash_mat: StandardMaterial3D
+## Tinted copies of shared GLB materials, one per (material, tint).
+static var _tint_cache := {}
 
 
 func _ready() -> void:
@@ -25,11 +29,29 @@ func _ready() -> void:
 	add_child(model)
 	ModelUtil.collect_meshes(model, meshes)
 	ModelUtil.fix_meshy_materials(meshes)
+	if tint != Color.WHITE:
+		_apply_tint()
 	ModelUtil.fit_height(model, target_height)
 	anim_player = _find_anim_player(model)
 	if anim_player:
 		_merge_extra_anims()
 		_pick_anims()
+
+
+func _apply_tint() -> void:
+	for mi in meshes:
+		if not mi.mesh:
+			continue
+		for i in mi.mesh.get_surface_count():
+			var mat := mi.mesh.surface_get_material(i) as BaseMaterial3D
+			if not mat:
+				continue
+			var key := "%d_%s" % [mat.get_instance_id(), tint.to_html()]
+			if not _tint_cache.has(key):
+				var copy := mat.duplicate() as BaseMaterial3D
+				copy.albedo_color = mat.albedo_color * tint
+				_tint_cache[key] = copy
+			mi.set_surface_override_material(i, _tint_cache[key])
 
 
 func _make_placeholder() -> Node3D:

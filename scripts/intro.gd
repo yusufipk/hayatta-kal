@@ -3,7 +3,7 @@ extends Node3D
 ## the hero alone, the fast raiders, the brutes, then a pull-up into the
 ## gameplay camera with the title. Any key skips; after the title it starts.
 
-const MAIN_SCENE := "res://scenes/main.tscn"
+const MAIN_SCENE := "res://scenes/map.tscn"
 const SHOT_TIMES := [0.0, 4.5, 8.5, 12.5]
 const TITLE_AT := 14.0
 

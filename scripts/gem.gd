@@ -5,6 +5,8 @@ extends Node3D
 const MODEL_PATH := "res://assets/models/gem.glb"
 
 var value := 1
+## Set for an armour piece dropped by a boss: picking it up gives armour, not XP.
+var armor := false
 var _target: Node3D
 var _speed := 4.0
 var _t := 0.0
@@ -15,7 +17,7 @@ static var _placeholder_mesh: Mesh
 
 func _ready() -> void:
 	add_to_group(&"gems")
-	var model := ModelUtil.load_model(MODEL_PATH)
+	var model := ModelUtil.load_model(MODEL_PATH) if not armor else null
 	if model:
 		ModelUtil.fit_height(model, 0.55)
 		_body = Node3D.new()
@@ -34,7 +36,17 @@ func _ready() -> void:
 		var mi := MeshInstance3D.new()
 		mi.mesh = _placeholder_mesh
 		_body = mi
-	if value > 1:
+	if armor:
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.85, 0.88, 0.95)
+		mat.metallic = 0.8
+		mat.roughness = 0.25
+		mat.emission_enabled = true
+		mat.emission = Color(1.0, 0.8, 0.3)
+		mat.emission_energy_multiplier = 1.2
+		(_body as MeshInstance3D).material_override = mat
+		_body.scale *= 2.6
+	elif value > 1:
 		_body.scale *= 1.5
 	add_child(_body)
 	_t = randf() * TAU
@@ -60,7 +72,12 @@ func _physics_process(delta: float) -> void:
 	to.y = 0
 	if to.length() < 0.5:
 		Audio.play("gem", -8.0, 0.1)
-		(_target as Player).add_xp(value)
+		if armor:
+			var piece := (_target as Player).add_armor()
+			Fx.floating_text(get_parent(), global_position + Vector3(0, 2.0, 0), piece, Color(1.0, 0.85, 0.4), 64)
+		else:
+			(_target as Player).add_xp(value)
+		Fx.burst(get_parent(), global_position + Vector3(0, 0.5, 0), Color(0.4, 0.9, 1.0), 5, 3.0, 0.08, 0.3)
 		queue_free()
 		return
 	global_position += to.normalized() * minf(_speed * delta, to.length())

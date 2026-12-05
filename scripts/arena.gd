@@ -4,12 +4,22 @@ extends Node3D
 ## a ring of rocks and trees along the edges (solid for everyone).
 
 const HALF := 20.0
+## Endless mode widens the arena sideways: this much per step, at most
+## MAX_WIDEN in total (see Main).
+const WIDEN_STEP := 4.0
+const MAX_WIDEN := 12.0
 const PROPS := [
 	{"path": "res://assets/models/rock_a.glb", "h": [1.3, 2.0], "color": Color(0.5, 0.5, 0.5)},
 	{"path": "res://assets/models/rock_b.glb", "h": [2.2, 3.2], "color": Color(0.75, 0.6, 0.4)},
 	{"path": "res://assets/models/tree_a.glb", "h": [4.5, 6.0], "color": Color(0.3, 0.55, 0.25)},
 	{"path": "res://assets/models/tree_b.glb", "h": [5.0, 7.0], "color": Color(0.2, 0.4, 0.2)},
 ]
+
+
+var widen := 0.0
+var _side_bounds: Array[StaticBody3D] = []
+var _wide_bounds: Array[CollisionShape3D] = []
+var _side_props: Array[Node3D] = []
 
 
 func _ready() -> void:
@@ -26,7 +36,9 @@ func _ready() -> void:
 				continue
 			var inset := rng.randf_range(21.0, 23.0)
 			var pos := _edge_point(side, t, inset)
-			_place_prop(rng, pos, true)
+			var prop := _place_prop(rng, pos, true)
+			if side == 1 or side == 3:
+				_side_props.append(prop)
 		t += step
 	# Outer scatter, no collision, hides the edge of the world.
 	for i in 70:
@@ -73,9 +85,13 @@ func _build_bounds() -> void:
 		body.add_child(shape)
 		body.position = _edge_point(side, 0, HALF + 0.5) + Vector3(0, 2, 0)
 		add_child(body)
+		if side % 2 == 1:
+			_side_bounds.append(body)
+		else:
+			_wide_bounds.append(shape)
 
 
-func _place_prop(rng: RandomNumberGenerator, pos: Vector3, solid: bool) -> void:
+func _place_prop(rng: RandomNumberGenerator, pos: Vector3, solid: bool) -> Node3D:
 	var def: Dictionary = PROPS[rng.randi() % PROPS.size()]
 	var h := rng.randf_range(def.h[0], def.h[1])
 	var holder := Node3D.new()
@@ -98,6 +114,37 @@ func _place_prop(rng: RandomNumberGenerator, pos: Vector3, solid: bool) -> void:
 		shape.position.y = 1.5
 		body.add_child(shape)
 		holder.add_child(body)
+	return holder
+
+
+## Opens the left and right walls (and their rocks and trees) outward to a
+## total of `amount` extra units per side; never narrows the arena.
+func widen_to(amount: float) -> void:
+	amount = clampf(amount, 0.0, MAX_WIDEN)
+	if amount <= widen:
+		return
+	var delta := amount - widen
+	for b in _side_bounds:
+		b.position.x += signf(b.position.x) * delta
+	for p in _side_props:
+		p.position.x += signf(p.position.x) * delta
+	for s in _wide_bounds:
+		(s.shape as BoxShape3D).size.x += delta * 2.0
+	# Fill the new stretch of the top and bottom edges with props.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11 + int(amount)
+	var from := HALF + 1.5 + widen
+	var to := HALF + 1.5 + amount
+	var t := from
+	while t < to:
+		for side in [0, 2]:
+			for sign_x in [-1.0, 1.0]:
+				if rng.randf() < 0.3:
+					continue
+				var inset := rng.randf_range(21.0, 23.0)
+				_place_prop(rng, _edge_point(side, sign_x * t, inset), true)
+		t += 3.2
+	widen = amount
 
 
 func _instance(def: Dictionary) -> Node3D:
