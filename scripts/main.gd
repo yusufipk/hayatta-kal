@@ -75,8 +75,6 @@ func _ready() -> void:
 	director.gem_parent = $Gems
 	director.difficulty = Settings.difficulty_mult()
 	director.wave_started.connect(hud.set_wave)
-	director.wave_started.connect(func(_n: int) -> void:
-		hud.set_enemy_power(director.enemy_power()))
 	director.wave_started.connect(func(_n: int) -> void: Audio.play("wave", -4.0, 0.0))
 	director.stage_cleared.connect(_on_stage_cleared)
 	if _endless:

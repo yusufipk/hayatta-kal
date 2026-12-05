@@ -430,23 +430,12 @@ func test_endless_ease() -> void:
 	Settings.difficulty = 0
 	check(Main.best_key(0) != Main.best_key(1), "each difficulty has its own best-time key")
 	Settings.difficulty = saved
-	var dir := WaveDirector.new()
-	dir.wave = 1
-	dir.difficulty = 1.0
-	check(is_equal_approx(dir.enemy_power(), 1.0), "wave 1 enemies are worth 1 XP at full difficulty")
-	var weak := dir.enemy_power()
-	dir.wave = 14
-	check(dir.enemy_power() > weak, "enemy power grows with the wave")
-	dir.difficulty = 0.5
-	var easier := dir.enemy_power()
-	dir.difficulty = 1.0
-	check(easier < dir.enemy_power(), "a lower difficulty lowers enemy power")
+	check(WaveDirector.ENEMY_BOOST > 1.0 and WaveDirector.ENEMY_BOOST <= 1.1, "enemies get a small flat boost")
 	check(Settings.DIFFICULTIES.size() == 4 and Settings.DIFFICULTIES[Settings.DEFAULT_DIFFICULTY].name == "Zor", "four levels, Zor by default")
 	var last := -1.0
 	for d in Settings.DIFFICULTIES:
 		check(d.mult > last, "difficulty multipliers rise")
 		last = d.mult
-	dir.free()
 	check(WaveDirector.endless_xp_mult(8) == 1.0, "endless XP cost is flat up to wave 8")
 	check(is_equal_approx(WaveDirector.endless_xp_mult(14), 1.84), "wave 14 levels cost 1.84x")
 	check(WaveDirector.endless_xp_mult(30) > WaveDirector.endless_xp_mult(20), "endless XP cost keeps growing")

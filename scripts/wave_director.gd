@@ -129,6 +129,11 @@ func _physics_process(delta: float) -> void:
 		_next_wave()
 
 
+## Every enemy's health and damage (bosses too) is this much higher than the
+## curves say, on every difficulty level.
+const ENEMY_BOOST := 1.05
+
+
 ## Late endless mode (wave 50 and on): every 10 waves the weakest enemy kind
 ## stops spawning, TITANs join, and there are fewer but tougher enemies (less
 ## to draw and simulate).
@@ -244,18 +249,6 @@ func _edge_point(side: int) -> Vector3:
 		_: return Vector3(-wide, 0, along_z)
 
 
-## One number for how strong the current enemies are: the XP an average enemy
-## of this wave is worth, scaled by their health and damage.
-func enemy_power() -> float:
-	var eff := _eff()
-	var mix := kind_mix(eff, kind_weights, _tier())
-	var avg := 0.0
-	for k in mix:
-		avg += mix[k] * float(Enemy.STATS[k].xp)
-	var hp := hp_mult(eff) * difficulty * (LATE_HP if _tier() > 0 else 1.0)
-	return avg * sqrt(hp * dmg_mult(eff) * difficulty)
-
-
 func _boss_alive() -> bool:
 	return is_instance_valid(_boss) and not _boss.dying
 
@@ -263,7 +256,7 @@ func _boss_alive() -> bool:
 func _spawn_boss() -> void:
 	var eff := _eff()
 	var b := Boss.new()
-	b.setup(Enemy.Kind.BOSS, hp_mult(eff) * difficulty, speed_mult(eff), dmg_mult(eff) * difficulty)
+	b.setup(Enemy.Kind.BOSS, hp_mult(eff) * difficulty * ENEMY_BOOST, speed_mult(eff), dmg_mult(eff) * difficulty * ENEMY_BOOST)
 	b.title = boss_title
 	b.tint = boss_tint
 	b.player = player
@@ -281,7 +274,7 @@ func _spawn_cluster(n: int) -> void:
 	var eff := _eff()
 	for i in n:
 		var e := Enemy.new()
-		e.setup(pick_kind(eff, randf(), kind_weights, _tier()), hp_mult(eff) * difficulty * (LATE_HP if _tier() > 0 else 1.0), speed_mult(eff), dmg_mult(eff) * difficulty)
+		e.setup(pick_kind(eff, randf(), kind_weights, _tier()), hp_mult(eff) * difficulty * ENEMY_BOOST * (LATE_HP if _tier() > 0 else 1.0), speed_mult(eff), dmg_mult(eff) * difficulty * ENEMY_BOOST)
 		e.player = player
 		e.gem_parent = gem_parent
 		enemy_parent.add_child(e)
